@@ -1,0 +1,1203 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102344">
+<title>KORE VTU & DIGITAL SERVICE</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+  --navy:#102344;
+  --blue:#173f70;
+  --cyan:#087b91;
+  --green:#087b51;
+  --bg:#f1f5fa;
+  --white:#fff;
+  --text:#172033;
+  --muted:#778399;
+  --border:#e5eaf1;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+header{
+  background:linear-gradient(135deg,#102344,#1c4c7d);
+  color:white;
+  padding:20px 15px;
+  text-align:center;
+  box-shadow:0 3px 12px #0002;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+}
+.brand-logo{
+  width:48px;height:48px;
+  display:flex;align-items:center;justify-content:center;
+  border:2px solid #fff;
+  border-radius:14px;
+  font-size:28px;font-weight:900;
+  background:#ffffff12;
+}
+header h2{margin:0;font-size:21px;letter-spacing:1px}
+header p{margin:5px 0 0;font-size:11px;letter-spacing:2px;color:#dce8fa}
+
+nav{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  padding:11px;
+  background:white;
+  box-shadow:0 2px 8px #0001;
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+nav button{
+  flex:1;
+  min-width:65px;
+  padding:11px 6px;
+  border:0;
+  border-radius:9px;
+  background:#edf2f8;
+  color:var(--navy);
+  font-weight:bold;
+  font-size:12px;
+}
+nav button:active{background:var(--blue);color:white}
+
+main{
+  padding:15px;
+  max-width:900px;
+  margin:auto;
+  min-height:75vh;
+}
+.page{display:none}
+.card{
+  background:white;
+  padding:19px;
+  border-radius:16px;
+  margin-bottom:15px;
+  box-shadow:0 4px 16px #1023440b;
+  border:1px solid #edf0f5;
+}
+.card h3{margin-top:0;color:var(--navy)}
+input,select{
+  width:100%;
+  padding:14px;
+  margin:8px 0 13px;
+  border:1px solid #dce3ed;
+  border-radius:10px;
+  background:#fbfcfe;
+  font-size:14px;
+  outline:none;
+}
+input:focus,select:focus{
+  border-color:#2676a6;
+  box-shadow:0 0 0 3px #2676a61a;
+}
+label{
+  display:block;
+  font-size:13px;
+  font-weight:bold;
+  color:#34445c;
+  margin-top:7px;
+}
+.action{
+  width:100%;
+  padding:14px;
+  background:linear-gradient(135deg,#17345f,#087b91);
+  color:white;
+  border:0;
+  border-radius:10px;
+  margin-top:9px;
+  font-weight:bold;
+  font-size:14px;
+  cursor:pointer;
+}
+.action:active{opacity:.8}
+.notice{
+  padding:10px 13px;
+  color:#17345f;
+  overflow-wrap:anywhere;
+  font-size:13px;
+}
+.small{font-size:12px;color:#778399;line-height:1.6}
+.history-item{
+  background:#f6f8fc;
+  padding:15px;
+  margin:11px 0;
+  border-radius:12px;
+  border:1px solid #e9edf4;
+  overflow-wrap:anywhere;
+}
+.history-item p{font-size:13px;line-height:1.5}
+.admin-card{
+  background:#edf3fa;
+  padding:16px;
+  border-radius:13px;
+  margin:11px 0;
+}
+.status-update{
+  background:white;
+  padding:12px;
+  border-radius:10px;
+  margin-top:10px;
+}
+.status-update button{
+  width:100%;
+  padding:12px;
+  background:var(--green);
+  color:white;
+  border:0;
+  border-radius:9px;
+  font-weight:bold;
+}
+.password-row{display:flex;gap:7px;align-items:center}
+.password-row input{flex:1;min-width:0}
+.password-row button{
+  padding:13px;
+  border:0;
+  border-radius:9px;
+  background:#e8edf7;
+  color:var(--navy);
+  font-weight:bold;
+}
+a{color:#17669a;text-decoration:none;font-weight:bold}
+
+.dashboard-hero{
+  background:linear-gradient(135deg,#102344,#24518a,#087b91);
+  color:white;
+  padding:26px 21px;
+  border-radius:19px;
+  margin-bottom:16px;
+  box-shadow:0 7px 20px #10234425;
+}
+.dashboard-hero h2{margin:9px 0;font-size:23px;line-height:1.3}
+.dashboard-hero p{margin:6px 0;color:#dce8fa}
+.hero-tag{
+  display:inline-block;
+  background:#ffffff20;
+  padding:7px 11px;
+  border-radius:20px;
+  font-size:11px;
+}
+.wallet-card{
+  background:linear-gradient(135deg,#17345f,#087b91);
+  color:white;
+  padding:23px;
+  border-radius:18px;
+  margin-bottom:17px;
+  box-shadow:0 7px 18px #10234420;
+}
+.wallet-card h2{font-size:31px;margin:13px 0}
+.wallet-card p{color:#e0ebf8;font-size:13px}
+.wallet-card button{
+  background:white;
+  color:#17345f;
+  border:0;
+  padding:13px 19px;
+  border-radius:9px;
+  font-weight:bold;
+}
+.section-title{
+  font-size:17px;
+  margin:23px 0 13px;
+  color:var(--navy);
+}
+.service-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+}
+.service-box{
+  background:white;
+  padding:19px 11px;
+  border-radius:15px;
+  text-align:center;
+  box-shadow:0 3px 12px #0000000b;
+  cursor:pointer;
+  border:1px solid #e9edf4;
+  transition:.2s;
+}
+.service-box:active{transform:scale(.97)}
+.service-icon{font-size:29px;margin-bottom:9px}
+.service-box b{display:block;color:var(--navy);font-size:13px}
+.service-box small{color:#8893a4;font-size:11px;display:block;margin-top:5px}
+.summary-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:11px;
+}
+.summary-box{
+  background:white;
+  padding:16px;
+  border-radius:14px;
+  box-shadow:0 3px 12px #0001;
+  overflow-wrap:anywhere;
+}
+.summary-box h2{margin:9px 0 0;color:var(--navy);font-size:22px}
+.summary-box p{color:#778399;font-size:12px;margin:0}
+.dashboard-recent{
+  background:white;
+  padding:16px;
+  border-radius:15px;
+  box-shadow:0 3px 12px #0001;
+}
+.section-heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.section-heading span{font-size:11px;color:#087b91}
+footer{
+  text-align:center;
+  padding:25px 12px;
+  color:#778399;
+  font-size:12px;
+}
+.demo-label{
+  display:inline-block;
+  padding:6px 10px;
+  border-radius:20px;
+  background:#fff1d6;
+  color:#926000;
+  font-size:11px;
+  font-weight:bold;
+}
+@media(max-width:360px){
+  nav button{font-size:10px;padding:10px 3px}
+  .dashboard-hero h2{font-size:19px}
+  .service-box{padding:15px 8px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-logo">K</div>
+    <div>
+      <h2>KORE VTU</h2>
+      <p>& DIGITAL SERVICE</p>
+    </div>
+  </div>
+</header>
+
+<nav>
+<button onclick="openHome()">Home</button>
+<button onclick="showPage('data')">Data</button>
+<button onclick="showPage('airtime')">Airtime</button>
+<button onclick="openHistory()">History</button>
+<button onclick="showPage('profile')">Profile</button>
+<button onclick="showPage('support')">Support</button>
+<button id="adminNav" style="display:none;background:#087b51;color:white" onclick="openAdmin()">Admin</button>
+<button onclick="logout()">Logout</button>
+</nav>
+
+<main>
+<div id="message" class="notice"></div>
+
+<section id="register" class="page">
+<div class="card">
+<h3>Create Account</h3>
+<p class="small">Join KORE VTU & DIGITAL SERVICE.</p>
+<input id="regname" placeholder="Full Name">
+<input id="regphone" placeholder="Phone Number">
+<input id="regemail" type="email" placeholder="Email Address">
+<div class="password-row">
+<input id="regpass" type="password" placeholder="Password">
+<button type="button" onclick="togglePassword('regpass',this)">Show</button>
+</div>
+<button class="action" onclick="register()">Create Account</button>
+<p>Already registered? <a href="#" onclick="showPage('login');return false;">Login</a></p>
+</div>
+</section>
+
+<section id="login" class="page">
+<div class="card">
+<h3>Welcome Back</h3>
+<p class="small">Login to your KORE account.</p>
+<input id="loginemail" type="email" placeholder="Email Address">
+<div class="password-row">
+<input id="loginpass" type="password" placeholder="Password">
+<button type="button" onclick="togglePassword('loginpass',this)">Show</button>
+</div>
+<button class="action" onclick="login()">Login</button>
+<p><a href="#" onclick="resetPassword();return false;">Forgot Password?</a></p>
+<p>New user? <a href="#" onclick="showPage('register');return false;">Create Account</a></p>
+</div>
+</section>
+
+<section id="reset" class="page">
+<div class="card">
+<h3>Set New Password</h3>
+<p>Enter your new password below.</p>
+<div class="password-row">
+<input id="newpass" type="password" placeholder="New Password">
+<button type="button" onclick="togglePassword('newpass',this)">Show</button>
+</div>
+<div class="password-row">
+<input id="confirmpass" type="password" placeholder="Confirm New Password">
+<button type="button" onclick="togglePassword('confirmpass',this)">Show</button>
+</div>
+<button class="action" onclick="saveNewPassword()">Update Password</button>
+</div>
+</section>
+
+<!-- HOME -->
+<section id="home" class="page">
+<div class="dashboard-hero">
+<span class="hero-tag">WELCOME TO KORE</span>
+<h2>KORE VTU & DIGITAL SERVICE</h2>
+<p id="welcome">Welcome to KORE VTU.</p>
+<p>Your trusted digital service platform.</p>
+</div>
+
+<div class="wallet-card">
+<p>MY DEMO WALLET BALANCE</p>
+<h2 id="walletBalance">₦0.00</h2>
+<p>Demo Available Balance</p>
+<button onclick="showPage('fund')">＋ FUND WALLET</button>
+</div>
+
+<div class="section-heading">
+<h3 class="section-title">Quick Services</h3>
+<span>DEMO SERVICES</span>
+</div>
+
+<div class="service-grid">
+<div class="service-box" onclick="showPage('data')">
+<div class="service-icon">📶</div>
+<b>Buy Data</b><small>Data bundles</small>
+</div>
+<div class="service-box" onclick="showPage('airtime')">
+<div class="service-icon">📱</div>
+<b>Airtime</b><small>Recharge service</small>
+</div>
+<div class="service-box" onclick="showPage('electricity')">
+<div class="service-icon">💡</div>
+<b>Electricity Bill</b><small>Demo bill payment</small>
+</div>
+<div class="service-box" onclick="showPage('cable')">
+<div class="service-icon">📺</div>
+<b>Cable TV</b><small>Demo subscription</small>
+</div>
+<div class="service-box" onclick="showPage('exams')">
+<div class="service-icon">🎓</div>
+<b>Exam Services</b><small>WAEC, NECO, JAMB & Others</small>
+</div>
+<div class="service-box" onclick="openHistory()">
+<div class="service-icon">📋</div>
+<b>History</b><small>View transactions</small>
+</div>
+</div>
+
+<h3 class="section-title">Transaction Summary</h3>
+<div class="summary-grid">
+<div class="summary-box">
+<p>Total Transactions</p>
+<h2 id="dashTotal">0</h2>
+</div>
+<div class="summary-box">
+<p>Demo Transaction Value</p>
+<h2 id="dashAmount">₦0</h2>
+</div>
+</div>
+
+<h3 class="section-title">Recent Transactions</h3>
+<div class="dashboard-recent">
+<div id="recentTransactions">Loading transactions...</div>
+<button class="action" onclick="openHistory()">VIEW ALL TRANSACTIONS</button>
+</div>
+
+<p class="small" style="text-align:center;margin-top:18px">
+KORE VTU & DIGITAL SERVICE · Demo Version
+</p>
+</section>
+
+<!-- FUND -->
+<section id="fund" class="page">
+<div class="card">
+<h3>Fund Wallet</h3>
+<span class="demo-label">DEMO ONLY</span>
+<p>This is a demo wallet. No real payment or deposit will be made.</p>
+<button class="action" onclick="openHome()">Back Home</button>
+</div>
+</section>
+
+<!-- DATA -->
+<section id="data" class="page">
+<div class="card">
+<h3>📶 Buy Data</h3>
+<span class="demo-label">DEMO ORDER ONLY</span>
+<label>Network</label>
+<select id="dataNetwork">
+<option value="">Select Network</option>
+<option>MTN</option><option>Airtel</option><option>Glo</option><option>9mobile</option>
+</select>
+<label>Demo Phone Number</label>
+<input id="dataPhone" type="tel" placeholder="08000000000">
+<label>Data Plan</label>
+<select id="dataPlan">
+<option value="">Select Plan</option>
+<option value="150">500MB - ₦150</option>
+<option value="300">1GB - ₦300</option>
+<option value="600">2GB - ₦600</option>
+<option value="900">3GB - ₦900</option>
+<option value="1500">5GB - ₦1,500</option>
+<option value="3000">10GB - ₦3,000</option>
+</select>
+<button class="action" onclick="buyData()">Continue (Demo)</button>
+</div>
+</section>
+
+<!-- AIRTIME -->
+<section id="airtime" class="page">
+<div class="card">
+<h3>📱 Buy Airtime</h3>
+<span class="demo-label">DEMO ORDER ONLY</span>
+<label>Network</label>
+<select id="airNetwork">
+<option value="">Select Network</option>
+<option>MTN</option><option>Airtel</option><option>Glo</option><option>9mobile</option>
+</select>
+<label>Demo Phone Number</label>
+<input id="airPhone" type="tel" placeholder="08000000000">
+<label>Amount (₦)</label>
+<input id="airAmount" type="number" min="50" placeholder="Enter Amount">
+<button class="action" onclick="buyAirtime()">Continue (Demo)</button>
+</div>
+</section>
+
+<!-- ELECTRICITY -->
+<section id="electricity" class="page">
+<div class="card">
+<h3>💡 Electricity Bill</h3>
+<span class="demo-label">DEMO ONLY</span>
+<label>Electricity Provider</label>
+<select id="electricProvider">
+<option value="">Select Provider</option>
+<option>IKEDC</option><option>EKEDC</option>
+<option>Abuja Electricity</option><option>Kano Electricity</option>
+<option>Jos Electricity</option>
+</select>
+<label>Meter Type</label>
+<select id="meterType">
+<option value="">Select Meter Type</option>
+<option>Prepaid</option><option>Postpaid</option>
+</select>
+<label>Demo Meter Number</label>
+<input id="meterNumber" placeholder="DEMO-12345">
+<label>Amount (₦)</label>
+<input id="electricAmount" type="number" min="100" placeholder="Enter Amount">
+<button class="action" onclick="payElectricity()">Continue (Demo)</button>
+</div>
+</section>
+
+<!-- CABLE TV -->
+<section id="cable" class="page">
+<div class="card">
+<h3>📺 Cable TV</h3>
+<span class="demo-label">DEMO ONLY</span>
+<label>Provider</label>
+<select id="cableProvider">
+<option value="">Select Provider</option>
+<option>DStv</option><option>GOtv</option><option>Startimes</option>
+</select>
+<label>Demo Smartcard Number</label>
+<input id="smartcard" placeholder="DEMO-12345">
+<label>Package</label>
+<select id="cablePackage">
+<option value="">Select Package</option>
+<option value="1000">Basic - ₦1,000</option>
+<option value="2000">Standard - ₦2,000</option>
+<option value="3000">Premium - ₦3,000</option>
+</select>
+<button class="action" onclick="payCable()">Continue (Demo)</button>
+</div>
+</section>
+
+<!-- EXAMS -->
+<section id="exams" class="page">
+<div class="card">
+<h3>🎓 Examination Services</h3>
+<span class="demo-label">DEMO ONLY</span>
+<p class="small">No real examination PIN, result checker or registration will be provided.</p>
+<label>Examination Body</label>
+<select id="examBody" onchange="updateExamProducts()">
+<option value="">Select Examination Body</option>
+<option value="WAEC">WAEC</option>
+<option value="NECO">NECO</option>
+<option value="JAMB">JAMB</option>
+<option value="NABTEB">NABTEB</option>
+<option value="NBAIS">NBAIS</option>
+<option value="NCEE">NCEE</option>
+</select>
+<label>Examination / Service Type</label>
+<select id="examProduct">
+<option value="">Select Examination Body First</option>
+</select>
+<label>Demo Reference</label>
+<input id="examReference" placeholder="DEMO-EXAM-001">
+<button class="action" onclick="buyExam()">Continue (Demo)</button>
+<button class="action" style="background:#718096" onclick="openHome()">Back Home</button>
+</div>
+</section>
+
+<!-- HISTORY -->
+<section id="history" class="page">
+<div class="card">
+<h3>📋 Transaction History</h3>
+<p class="small">Your saved demo transactions.</p>
+<div id="historyList">Loading transactions...</div>
+</div>
+</section>
+
+<!-- PROFILE -->
+<section id="profile" class="page">
+<div class="card">
+<h3>👤 My Profile</h3>
+<p class="small">Your account information.</p>
+<div id="profileinfo">Please login to view your profile.</div>
+</div>
+</section>
+
+<!-- SUPPORT -->
+<section id="support" class="page">
+<div class="card">
+<h3>🎧 Customer Support</h3>
+<p>Welcome to KORE VTU Customer Support.</p>
+<p class="small">For assistance with your demo account, contact the administrator through the official support channel.</p>
+<p class="small">Never share your password or private account credentials.</p>
+</div>
+</section>
+
+<!-- ADMIN -->
+<section id="admin" class="page">
+<div class="card">
+<h2>ADMIN DASHBOARD</h2>
+<span class="demo-label">ADMIN AREA</span>
+<div class="admin-card">
+<p>Total Demo Transactions</p><h2 id="adminTotal">0</h2>
+</div>
+<div class="admin-card">
+<p>Total Registered Users</p><h2 id="adminUsers">0</h2>
+</div>
+<div class="card">
+<h3>Registered Users List</h3>
+<div id="adminUsersList">Loading...</div>
+</div>
+<div class="admin-card">
+<p>Total Demo Transaction Value</p><h2 id="adminAmount">₦0.00</h2>
+</div>
+<button class="action" onclick="loadAdminDashboard()">Refresh Dashboard</button>
+<button class="action" onclick="openHome()">Back Home</button>
+</div>
+<div class="card">
+<h3>All Transactions</h3>
+<div id="adminHistory">Loading...</div>
+</div>
+</section>
+
+</main>
+
+<footer>
+<b>KORE VTU & DIGITAL SERVICE</b>
+<p>© 2026 · All Rights Reserved</p>
+<p>Demo Version</p>
+</footer>
+
+<script>
+const SUPABASE_URL="https://qglzvojwsyqwwiyatyyp.supabase.co";
+const SUPABASE_KEY="sb_publishable_3W96SgwhKhWnI8qgYxja3A_O9Aq9Om8";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let currentUser=null;
+let recoveryMode=false;
+
+function showPage(page){
+  document.querySelectorAll(".page").forEach(p=>p.style.display="none");
+  const target=document.getElementById(page);
+  if(target)target.style.display="block";
+  window.scrollTo(0,0);
+}
+
+function message(text){
+  document.getElementById("message").textContent=text;
+}
+
+function togglePassword(id,button){
+  const field=document.getElementById(id);
+  if(field.type==="password"){
+    field.type="text";
+    button.textContent="Hide";
+  }else{
+    field.type="password";
+    button.textContent="Show";
+  }
+}
+
+function escapeText(value){
+  const div=document.createElement("div");
+  div.textContent=String(value??"");
+  return div.innerHTML;
+}
+
+/* REGISTER */
+async function register(){
+  const name=document.getElementById("regname").value.trim();
+  const phone=document.getElementById("regphone").value.trim();
+  const email=document.getElementById("regemail").value.trim();
+  const password=document.getElementById("regpass").value;
+
+  if(!name||!phone||!email||!password){
+    message("Please fill all fields.");return;
+  }
+  if(password.length<6){
+    message("Password must be at least 6 characters.");return;
+  }
+
+  message("Creating account...");
+  const {data,error}=await db.auth.signUp({
+    email,password,
+    options:{data:{full_name:name,phone:phone}}
+  });
+
+  if(error){message(error.message);return;}
+
+  if(data.session){
+    currentUser=data.user;
+    loadProfile(currentUser);
+    await checkAdmin();
+    await openHome();
+    message("Account created successfully.");
+  }else{
+    message("Check your email for confirmation, then login.");
+    showPage("login");
+  }
+}
+
+/* LOGIN */
+async function login(){
+  const email=document.getElementById("loginemail").value.trim();
+  const password=document.getElementById("loginpass").value;
+
+  if(!email||!password){
+    message("Enter email and password.");return;
+  }
+
+  message("Logging in...");
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+
+  if(error){message(error.message);return;}
+
+  currentUser=data.user;
+  loadProfile(currentUser);
+  await checkAdmin();
+  await openHome();
+  message("Login successful.");
+}
+
+/* FORGOT PASSWORD */
+async function resetPassword(){
+  const email=document.getElementById("loginemail").value.trim();
+  if(!email){message("Enter your email address first.");return;}
+
+  message("Sending password reset email...");
+  const {error}=await db.auth.resetPasswordForEmail(email,{
+    redirectTo:window.location.href
+  });
+
+  if(error){message(error.message);return;}
+  message("Password reset link sent. Check your email.");
+}
+
+/* UPDATE PASSWORD */
+async function saveNewPassword(){
+  const password=document.getElementById("newpass").value;
+  const confirmPassword=document.getElementById("confirmpass").value;
+
+  if(password.length<6){
+    message("Password must be at least 6 characters.");return;
+  }
+  if(password!==confirmPassword){
+    message("Passwords do not match.");return;
+  }
+
+  message("Updating password...");
+  const {error}=await db.auth.updateUser({password:password});
+
+  if(error){message(error.message);return;}
+
+  recoveryMode=false;
+  document.getElementById("newpass").value="";
+  document.getElementById("confirmpass").value="";
+  message("Password updated successfully. Please login.");
+  showPage("login");
+}
+
+/* PROFILE */
+function loadProfile(user){
+  if(!user)return;
+  const name=user.user_metadata?.full_name||user.email;
+  document.getElementById("welcome").textContent="Welcome, "+name;
+
+  document.getElementById("profileinfo").innerHTML=
+    "<b>Name:</b> "+escapeText(name)+
+    "<br><br><b>Email:</b> "+escapeText(user.email||"")+
+    "<br><br><b>Phone:</b> "+
+    escapeText(user.user_metadata?.phone||"Not provided");
+}
+
+/* DASHBOARD */
+async function openHome(){
+  showPage("home");
+  await loadDashboardSummary();
+}
+
+async function loadDashboardSummary(){
+  if(!currentUser)return;
+
+  const recentBox=document.getElementById("recentTransactions");
+  const {data,error}=await db.from("transactions")
+    .select("id,type,network,details,amount,status,created_at")
+    .eq("user_id",currentUser.id)
+    .order("created_at",{ascending:false});
+
+  if(error){
+    recentBox.textContent="Unable to load recent transactions: "+error.message;
+    return;
+  }
+
+  const transactions=data||[];
+  document.getElementById("dashTotal").textContent=transactions.length;
+
+  const total=transactions.reduce((sum,t)=>sum+Number(t.amount||0),0);
+  document.getElementById("dashAmount").textContent="₦"+total.toLocaleString();
+
+  if(transactions.length===0){
+    recentBox.textContent="No transactions yet.";return;
+  }
+
+  recentBox.innerHTML=transactions.slice(0,5).map(t=>`
+    <div class="history-item">
+      <b>${escapeText(t.type)} - ${escapeText(t.network)}</b>
+      <p>${escapeText(t.details)}</p>
+      <b>₦${Number(t.amount||0).toLocaleString()}</b>
+      <p class="small">${escapeText(new Date(t.created_at).toLocaleString())}</p>
+      <span style="color:#087b51;font-size:12px">${escapeText(t.status).toUpperCase()}</span>
+    </div>
+  `).join("");
+}
+
+/* SAVE DEMO TRANSACTION */
+async function saveTransaction(type,network,details,amount){
+  if(!currentUser){
+    message("Please login first.");
+    showPage("login");
+    return false;
+  }
+
+  const transaction={
+    user_id:currentUser.id,
+    type:type,
+    network:network,
+    details:details,
+    amount:Number(amount),
+    status:"demo"
+  };
+
+  const {error}=await db.from("transactions").insert(transaction);
+
+  if(error){
+    message("Transaction error: "+error.message);
+    return false;
+  }
+
+  message("Demo transaction saved successfully.");
+  await displayHistory();
+  await loadDashboardSummary();
+  return true;
+}
+
+/* HISTORY */
+async function displayHistory(){
+  const box=document.getElementById("historyList");
+
+  if(!currentUser){
+    box.textContent="Please login to view transactions.";return;
+  }
+
+  const {data,error}=await db.from("transactions")
+    .select("id,type,network,details,amount,status,created_at")
+    .eq("user_id",currentUser.id)
+    .order("created_at",{ascending:false});
+
+  if(error){
+    box.textContent="Unable to load transactions: "+error.message;return;
+  }
+
+  if(!data||data.length===0){
+    box.textContent="No transactions yet.";return;
+  }
+
+  box.innerHTML=data.map(t=>`
+    <div class="history-item">
+      <b>${escapeText(t.type)} - ${escapeText(t.network)}</b>
+      <p>${escapeText(t.details)}</p>
+      <b>₦${Number(t.amount||0).toLocaleString()}</b>
+      <p class="small">${escapeText(new Date(t.created_at).toLocaleString())}</p>
+      <span style="color:#087b51;font-size:12px">${escapeText(t.status).toUpperCase()}</span>
+    </div>
+  `).join("");
+}
+
+async function openHistory(){
+  showPage("history");
+  await displayHistory();
+}
+
+/* DATA DEMO */
+async function buyData(){
+  const network=document.getElementById("dataNetwork").value;
+  const phone=document.getElementById("dataPhone").value.trim();
+  const planSelect=document.getElementById("dataPlan");
+  const amount=Number(planSelect.value);
+  const plan=planSelect.selectedOptions[0]?.text||"";
+
+  if(!network||!phone||!amount){
+    message("Please complete all data fields.");return;
+  }
+  if(!/^0\d{10}$/.test(phone)){
+    message("Enter a valid 11-digit phone number.");return;
+  }
+  if(!confirm("Demo order only. No real data will be purchased. Continue?"))return;
+
+  const saved=await saveTransaction("Data",network,phone+" - "+plan,amount);
+  if(saved)alert("Demo transaction saved to Supabase.");
+}
+
+/* AIRTIME DEMO */
+async function buyAirtime(){
+  const network=document.getElementById("airNetwork").value;
+  const phone=document.getElementById("airPhone").value.trim();
+  const amount=Number(document.getElementById("airAmount").value);
+
+  if(!network||!phone||!amount){
+    message("Please complete all airtime fields.");return;
+  }
+  if(!/^0\d{10}$/.test(phone)||amount<50){
+    message("Enter a valid phone number and amount of at least ₦50.");return;
+  }
+  if(!confirm("Demo order only. No real airtime will be purchased. Continue?"))return;
+
+  const saved=await saveTransaction("Airtime",network,phone,amount);
+  if(saved)alert("Demo transaction saved to Supabase.");
+}
+
+/* ELECTRICITY DEMO */
+async function payElectricity(){
+  const provider=document.getElementById("electricProvider").value;
+  const meterType=document.getElementById("meterType").value;
+  const meter=document.getElementById("meterNumber").value.trim();
+  const amount=Number(document.getElementById("electricAmount").value);
+
+  if(!provider||!meterType||!meter||!amount){
+    message("Please complete all electricity fields.");return;
+  }
+  if(amount<100){
+    message("Minimum demo amount is ₦100.");return;
+  }
+  if(!confirm("Demo bill payment only. No real payment will be made. Continue?"))return;
+
+  const saved=await saveTransaction(
+    "Electricity",provider,meterType+" - "+meter,amount
+  );
+  if(saved)alert("Electricity demo transaction saved.");
+}
+
+/* CABLE TV DEMO */
+async function payCable(){
+  const provider=document.getElementById("cableProvider").value;
+  const smartcard=document.getElementById("smartcard").value.trim();
+  const plan=document.getElementById("cablePackage");
+  const amount=Number(plan.value);
+  const packageName=plan.selectedOptions[0]?.text||"";
+
+  if(!provider||!smartcard||!amount){
+    message("Please complete all Cable TV fields.");return;
+  }
+  if(!confirm("Demo Cable TV subscription only. Continue?"))return;
+
+  const saved=await saveTransaction(
+    "Cable TV",provider,smartcard+" - "+packageName,amount
+  );
+  if(saved)alert("Cable TV demo transaction saved.");
+}
+
+/* EXAM SERVICES DEMO */
+const examProducts = {
+  WAEC: [
+    {name:"WAEC Result Checker",price:3500},
+    {name:"WAEC GCE",price:5000},
+    {name:"WAEC International",price:5000},
+    {name:"WAEC External / Private Candidate",price:5000}
+  ],
+  NECO: [
+    {name:"NECO Result Checker",price:1500},
+    {name:"NECO SSCE Internal",price:5000},
+    {name:"NECO SSCE External",price:5000},
+    {name:"NECO BECE",price:3000}
+  ],
+  JAMB: [
+    {name:"JAMB UTME PIN",price:5000},
+    {name:"JAMB Direct Entry",price:5000}
+  ],
+  NABTEB: [
+    {name:"NABTEB Result Checker",price:1500},
+    {name:"NABTEB Registration - Demo",price:5000}
+  ],
+  NBAIS: [
+    {name:"NBAIS Examination - Demo",price:3000},
+    {name:"NBAIS Result Checker - Demo",price:1500}
+  ],
+  NCEE: [
+    {name:"NCEE Registration - Demo",price:3000}
+  ]
+};
+
+function updateExamProducts(){
+  const body=document.getElementById("examBody").value;
+  const product=document.getElementById("examProduct");
+
+  product.innerHTML='<option value="">Select Service</option>';
+
+  if(!body || !examProducts[body])return;
+
+  examProducts[body].forEach((item,index)=>{
+    const option=document.createElement("option");
+    option.value=String(index);
+    option.textContent=item.name+" - ₦"+item.price.toLocaleString()+" (Demo)";
+    product.appendChild(option);
+  });
+}
+
+async function buyExam(){
+  const body=document.getElementById("examBody").value;
+  const productSelect=document.getElementById("examProduct");
+  const reference=document.getElementById("examReference").value.trim();
+
+  if(!body || productSelect.value==="" || !reference){
+    message("Please complete all examination fields.");
+    return;
+  }
+
+  const selected=examProducts[body]?.[Number(productSelect.value)];
+
+  if(!selected){
+    message("Please select a valid examination service.");
+    return;
+  }
+
+  if(!confirm("DEMO ORDER ONLY. No real examination PIN or registration will be provided. Continue?")){
+    return;
+  }
+
+  const saved=await saveTransaction(
+    "Exam Service",
+    body,
+    reference+" - "+selected.name,
+    selected.price
+  );
+
+  if(saved){
+    alert("Demo examination transaction saved successfully.");
+    document.getElementById("examReference").value="";
+  }
+}
+
+/* ADMIN */
+async function checkAdmin(){
+  const button=document.getElementById("adminNav");
+  button.style.display="none";
+  if(!currentUser)return;
+
+  const {data,error}=await db.rpc("is_kore_admin");
+  if(!error&&data===true)button.style.display="block";
+}
+
+async function openAdmin(){
+  if(!currentUser){
+    showPage("login");return;
+  }
+
+  const {data,error}=await db.rpc("is_kore_admin");
+  if(error||data!==true){
+    message("Admin access denied.");
+    showPage("home");return;
+  }
+
+  showPage("admin");
+  await loadAdminDashboard();
+}
+
+async function updateDemoStatus(transactionId){
+  const select=document.getElementById("status_"+transactionId);
+  if(!select){
+    message("Status selector not found.");return;
+  }
+
+  const newStatus=select.value;
+  const allowed=["demo","pending","successful","failed"];
+
+  if(!allowed.includes(newStatus)){
+    message("Invalid status.");return;
+  }
+  if(!confirm("Change this DEMO transaction status to "+newStatus.toUpperCase()+"?"))return;
+
+  message("Updating demo status...");
+  const {data,error}=await db.rpc("kore_admin_update_status",{
+    transaction_id:transactionId,
+    new_status:newStatus
+  });
+
+  if(error){
+    message("Status update failed: "+error.message);return;
+  }
+  if(data!==true){
+    message("Transaction was not found.");return;
+  }
+
+  message("Demo status updated successfully.");
+  await loadAdminDashboard();
+}
+
+async function loadAdminDashboard(){
+  const {data,error}=await db.from("transactions")
+    .select("id,type,network,details,amount,status,created_at")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    message("Admin error: "+error.message);return;
+  }
+
+  const transactions=data||[];
+  document.getElementById("adminTotal").textContent=transactions.length;
+
+  const total=transactions.reduce((sum,t)=>sum+Number(t.amount||0),0);
+  document.getElementById("adminAmount").textContent="₦"+total.toLocaleString();
+
+  const {data:userCount,error:userError}=await db.rpc("kore_admin_user_count");
+  if(userError){
+    message("Users count error: "+userError.message);
+  }else{
+    document.getElementById("adminUsers").textContent=Number(userCount).toLocaleString();
+  }
+
+  const {data:users,error:usersError}=await db.rpc("kore_admin_users_list");
+  const usersBox=document.getElementById("adminUsersList");
+
+  if(usersError){
+    usersBox.textContent="Users list error: "+usersError.message;
+  }else if(!users||users.length===0){
+    usersBox.textContent="No registered users yet.";
+  }else{
+    usersBox.innerHTML=users.map(u=>`
+      <div class="history-item">
+        <b>${escapeText(u.user_label)}</b>
+        <p class="small">Joined: ${escapeText(new Date(u.joined_at).toLocaleDateString())}</p>
+        <p>Email Status: <b>${u.email_verified?"Verified":"Not Verified"}</b></p>
+      </div>
+    `).join("");
+  }
+
+  const box=document.getElementById("adminHistory");
+  if(transactions.length===0){
+    box.textContent="No transactions yet.";return;
+  }
+
+  box.innerHTML=transactions.map(t=>{
+    const id=String(t.id);
+    const status=["demo","pending","successful","failed"].includes(t.status)?t.status:"demo";
+
+    return `
+      <div class="history-item">
+        <b>${escapeText(t.type)} - ${escapeText(t.network)}</b>
+        <p>${escapeText(t.details)}</p>
+        <b>₦${Number(t.amount||0).toLocaleString()}</b>
+        <p class="small">${escapeText(new Date(t.created_at).toLocaleString())}</p>
+        <p>Current Status: <b>${escapeText(t.status).toUpperCase()}</b></p>
+        <div class="status-update">
+          <label><b>Change Demo Status</b></label>
+          <select id="status_${id}">
+            <option value="demo" ${status==="demo"?"selected":""}>DEMO</option>
+            <option value="pending" ${status==="pending"?"selected":""}>PENDING</option>
+            <option value="successful" ${status==="successful"?"selected":""}>SUCCESSFUL</option>
+            <option value="failed" ${status==="failed"?"selected":""}>FAILED</option>
+          </select>
+          <button onclick="updateDemoStatus('${id}')">Update Status</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+/* LOGOUT */
+async function logout(){
+  const {error}=await db.auth.signOut();
+  if(error){
+    message(error.message);return;
+  }
+
+  currentUser=null;
+  document.getElementById("adminNav").style.display="none";
+  message("Logged out successfully.");
+  showPage("login");
+}
+
+/* SESSION */
+async function checkSession(){
+  const {data,error}=await db.auth.getSession();
+  if(error){
+    message(error.message);
+    showPage("login");return;
+  }
+
+  if(data.session){
+    currentUser=data.session.user;
+    loadProfile(currentUser);
+    await checkAdmin();
+    await openHome();
+  }else{
+    currentUser=null;
+    document.getElementById("adminNav").style.display="none";
+    showPage("login");
+  }
+}
+
+/* PASSWORD RECOVERY */
+db.auth.onAuthStateChange((event,session)=>{
+  if(event==="PASSWORD_RECOVERY"){
+    recoveryMode=true;
+    currentUser=session?.user||null;
+    showPage("reset");
+    message("Enter and confirm your new password.");
+  }
+});
+
+checkSession();
+</script>
+
+</body>
+</html>
