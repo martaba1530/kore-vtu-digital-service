@@ -97,37 +97,288 @@ const SUPABASE_URL="https://qglzvojwsyqwwiyatyyp.supabase.co";
 const SUPABASE_KEY="sb_publishable_3W96SgwhKhWnI8qgYxja3A_O9Aq9Om8";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let currentUser=null;
-function showPage(page){document.querySelectorAll(".page").forEach(p=>p.style.display="none");const target=document.getElementById(page);if(target)target.style.display="block";if(page==="fund")loadDepositHistory();window.scrollTo(0,0)}
+
+function showPage(page){
+  document.querySelectorAll(".page").forEach(p=>p.style.display="none");
+  const target=document.getElementById(page);
+  if(target)target.style.display="block";
+  if(page==="fund")loadDepositHistory();
+  window.scrollTo(0,0);
+}
 function message(text){document.getElementById("message").textContent=text}
-function togglePassword(id,button){const field=document.getElementById(id);if(field.type==="password"){field.type="text";button.textContent="Hide"}else{field.type="password";button.textContent="Show"}}
-function escapeText(value){const div=document.createElement("div");div.textContent=String(value??"");return div.innerHTML}
-async function register(){const name=document.getElementById("regname").value.trim(),phone=document.getElementById("regphone").value.trim(),email=document.getElementById("regemail").value.trim(),password=document.getElementById("regpass").value;if(!name||!phone||!email||!password){message("Please fill all fields.");return}if(password.length<6){message("Password must be at least 6 characters.");return}message("Creating account...");const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:name,phone}}});if(error){message(error.message);return}if(data.session){currentUser=data.user;loadProfile(currentUser);await checkAdmin();await openHome();message("Account created successfully.")}else{message("Check your email for confirmation, then login.");showPage("login")}}
-async function login(){const email=document.getElementById("loginemail").value.trim(),password=document.getElementById("loginpass").value;if(!email||!password){message("Enter email and password.");return}message("Logging in...");const {data,error}=await db.auth.signInWithPassword({email,password});if(error){message(error.message);return}currentUser=data.user;loadProfile(currentUser);await checkAdmin();await openHome();message("Login successful.")}
-async function resetPassword(){const email=document.getElementById("loginemail").value.trim();if(!email){message("Enter your email address first.");return}message("Sending password reset email...");const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.href});if(error){message(error.message);return}message("Password reset link sent. Check your email.")}
-async function saveNewPassword(){const password=document.getElementById("newpass").value,confirmPassword=document.getElementById("confirmpass").value;if(password.length<6){message("Password must be at least 6 characters.");return}if(password!==confirmPassword){message("Passwords do not match.");return}message("Updating password...");const {error}=await db.auth.updateUser({password});if(error){message(error.message);return}document.getElementById("newpass").value="";document.getElementById("confirmpass").value="";message("Password updated successfully. Please login.");showPage("login")}
-function loadProfile(user){if(!user)return;const name=user.user_metadata?.full_name||user.email;document.getElementById("welcome").textContent="Welcome, "+name;document.getElementById("profileinfo").innerHTML="<b>Name:</b> "+escapeText(name)+"<br><br><b>Email:</b> "+escapeText(user.email||"")+"<br><br><b>Phone:</b> "+escapeText(user.user_metadata?.phone||"Not provided")}
-async function openHome(){showPage("home");await loadDashboardSummary()}
-async function loadDashboardSummary(){if(!currentUser)return;const box=document.getElementById("recentTransactions");const {data,error}=await db.from("transactions").select("id,type,network,details,amount,status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false});if(error){box.textContent="Unable to load transactions: "+error.message;return}const rows=data||[];document.getElementById("dashTotal").textContent=rows.length;document.getElementById("dashAmount").textContent="₦"+rows.reduce((s,t)=>s+Number(t.amount||0),0).toLocaleString();box.innerHTML=rows.length?rows.slice(0,5).map(renderTransaction).join(""):"No transactions yet."}
-function renderTransaction(t){return `<div class="history-item"><b>${escapeText(t.type)} - ${escapeText(t.network)}</b><p>${escapeText(t.details)}</p><b>₦${Number(t.amount||0).toLocaleString()}</b><p class="small">${escapeText(new Date(t.created_at).toLocaleString())}</p><span style="color:#087b51;font-size:12px">${escapeText(t.status).toUpperCase()}</span></div>`}
-async function saveTransaction(type,network,details,amount){if(!currentUser){message("Please login first.");showPage("login");return false}const {error}=await db.from("transactions").insert({user_id:currentUser.id,type,network,details,amount:Number(amount),status:"demo"});if(error){message("Transaction error: "+error.message);return false}message("Demo transaction saved successfully.");await displayHistory();await loadDashboardSummary();return true}
-async function displayHistory(){const box=document.getElementById("historyList");if(!currentUser){box.textContent="Please login to view transactions.";return}const {data,error}=await db.from("transactions").select("id,type,network,details,amount,status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false});if(error){box.textContent="Unable to load transactions: "+error.message;return}box.innerHTML=data?.length?data.map(renderTransaction).join(""):"No transactions yet."}
+function togglePassword(id,button){
+  const field=document.getElementById(id);
+  if(field.type==="password"){field.type="text";button.textContent="Hide"}
+  else{field.type="password";button.textContent="Show"}
+}
+function escapeText(value){
+  const div=document.createElement("div");
+  div.textContent=String(value??"");
+  return div.innerHTML;
+}
+
+async function register(){
+  const name=document.getElementById("regname").value.trim();
+  const phone=document.getElementById("regphone").value.trim();
+  const email=document.getElementById("regemail").value.trim();
+  const password=document.getElementById("regpass").value;
+  if(!name||!phone||!email||!password){message("Please fill all fields.");return}
+  if(password.length<6){message("Password must be at least 6 characters.");return}
+  message("Creating account...");
+  const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:name,phone}}});
+  if(error){message(error.message);return}
+  if(data.session){
+    currentUser=data.user;loadProfile(currentUser);await checkAdmin();await openHome();
+    message("Account created successfully.");
+  }else{message("Check your email for confirmation, then login.");showPage("login")}
+}
+async function login(){
+  const email=document.getElementById("loginemail").value.trim();
+  const password=document.getElementById("loginpass").value;
+  if(!email||!password){message("Enter email and password.");return}
+  message("Logging in...");
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error){message(error.message);return}
+  currentUser=data.user;loadProfile(currentUser);await checkAdmin();await openHome();
+  message("Login successful.");
+}
+async function resetPassword(){
+  const email=document.getElementById("loginemail").value.trim();
+  if(!email){message("Enter your email address first.");return}
+  message("Sending password reset email...");
+  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.href});
+  if(error){message(error.message);return}
+  message("Password reset link sent. Check your email.");
+}
+async function saveNewPassword(){
+  const password=document.getElementById("newpass").value;
+  const confirmPassword=document.getElementById("confirmpass").value;
+  if(password.length<6){message("Password must be at least 6 characters.");return}
+  if(password!==confirmPassword){message("Passwords do not match.");return}
+  message("Updating password...");
+  const {error}=await db.auth.updateUser({password});
+  if(error){message(error.message);return}
+  document.getElementById("newpass").value="";
+  document.getElementById("confirmpass").value="";
+  message("Password updated successfully. Please login.");
+  showPage("login");
+}
+function loadProfile(user){
+  if(!user)return;
+  const name=user.user_metadata?.full_name||user.email;
+  document.getElementById("welcome").textContent="Welcome, "+name;
+  document.getElementById("profileinfo").innerHTML="<b>Name:</b> "+escapeText(name)+"<br><br><b>Email:</b> "+escapeText(user.email||"")+"<br><br><b>Phone:</b> "+escapeText(user.user_metadata?.phone||"Not provided");
+}
+
+/* Read-only wallet balance: the user's own row is protected by Supabase RLS. */
+async function loadWalletBalance(){
+  const box=document.getElementById("walletBalance");
+  if(!box)return;
+  if(!currentUser){box.textContent="₦0.00";return}
+  box.textContent="Loading...";
+  const {data,error}=await db.from("wallets").select("balance").eq("user_id",currentUser.id).maybeSingle();
+  if(error){
+    box.textContent="Unavailable";
+    message("Wallet loading error: "+error.message);
+    return;
+  }
+  const balance=Number(data?.balance||0);
+  box.textContent="₦"+balance.toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+async function openHome(){
+  showPage("home");
+  await Promise.all([loadWalletBalance(),loadDashboardSummary()]);
+}
+async function loadDashboardSummary(){
+  if(!currentUser)return;
+  const box=document.getElementById("recentTransactions");
+  const {data,error}=await db.from("transactions").select("id,type,network,details,amount,status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false});
+  if(error){box.textContent="Unable to load transactions: "+error.message;return}
+  const rows=data||[];
+  document.getElementById("dashTotal").textContent=rows.length;
+  document.getElementById("dashAmount").textContent="₦"+rows.reduce((s,t)=>s+Number(t.amount||0),0).toLocaleString();
+  box.innerHTML=rows.length?rows.slice(0,5).map(renderTransaction).join(""):"No transactions yet.";
+}
+function renderTransaction(t){
+  return `<div class="history-item"><b>${escapeText(t.type)} - ${escapeText(t.network)}</b><p>${escapeText(t.details)}</p><b>₦${Number(t.amount||0).toLocaleString()}</b><p class="small">${escapeText(new Date(t.created_at).toLocaleString())}</p><span style="color:#087b51;font-size:12px">${escapeText(t.status).toUpperCase()}</span></div>`;
+}
+async function saveTransaction(type,network,details,amount){
+  if(!currentUser){message("Please login first.");showPage("login");return false}
+  const {error}=await db.from("transactions").insert({user_id:currentUser.id,type,network,details,amount:Number(amount),status:"demo"});
+  if(error){message("Transaction error: "+error.message);return false}
+  message("Demo transaction saved successfully.");
+  await displayHistory();await loadDashboardSummary();
+  return true;
+}
+async function displayHistory(){
+  const box=document.getElementById("historyList");
+  if(!currentUser){box.textContent="Please login to view transactions.";return}
+  const {data,error}=await db.from("transactions").select("id,type,network,details,amount,status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false});
+  if(error){box.textContent="Unable to load transactions: "+error.message;return}
+  box.innerHTML=data?.length?data.map(renderTransaction).join(""):"No transactions yet.";
+}
 async function openHistory(){showPage("history");await displayHistory()}
-async function submitDeposit(){const method=document.getElementById("depositMethod").value,amount=Number(document.getElementById("depositAmount").value),reference=document.getElementById("depositReference").value.trim();if(!method||!amount||amount<100){message("Choose OPay or PalmPay and enter at least ₦100.");return}if(!confirm("DEMO ONLY: no money will be transferred and your wallet will not be credited. Save this test request?"))return;const ok=await saveTransaction("Demo Deposit",method,(reference||"No reference supplied")+" - TEST REQUEST ONLY",amount);if(ok){document.getElementById("depositAmount").value="";document.getElementById("depositReference").value="";await loadDepositHistory()}}
-async function loadDepositHistory(){const box=document.getElementById("depositHistory");if(!currentUser){box.textContent="Login to view demo deposit requests.";return}const {data,error}=await db.from("transactions").select("id,type,network,details,amount,status,created_at").eq("user_id",currentUser.id).eq("type","Demo Deposit").order("created_at",{ascending:false});if(error){box.textContent="Unable to load deposit history: "+error.message;return}box.innerHTML=data?.length?data.map(renderTransaction).join(""):"No demo deposits yet."}
-async function buyData(){const network=document.getElementById("dataNetwork").value,type=document.getElementById("dataType").value,phone=document.getElementById("dataPhone").value.trim(),plan=document.getElementById("dataPlan"),amount=Number(plan.value),planName=plan.selectedOptions[0]?.text||"";if(!network||!type||!phone||!amount){message("Please complete all data fields.");return}if(!/^0\\d{10}$/.test(phone)){message("Enter a valid 11-digit phone number.");return}if(!confirm("DEMO ORDER ONLY. No real data will be purchased. Continue?"))return;const ok=await saveTransaction("Data",network,type+" - "+phone+" - "+planName,amount);if(ok)alert("Demo data order saved. No data was purchased.")}
-async function buyAirtime(){const network=document.getElementById("airNetwork").value,phone=document.getElementById("airPhone").value.trim(),amount=Number(document.getElementById("airAmount").value);if(!network||!phone||!amount){message("Please complete all airtime fields.");return}if(!/^0\\d{10}$/.test(phone)||amount<50){message("Enter a valid phone number and amount of at least ₦50.");return}if(!confirm("Demo order only. No real airtime will be purchased. Continue?"))return;const ok=await saveTransaction("Airtime",network,phone,amount);if(ok)alert("Demo airtime order saved.")}
-async function payElectricity(){const provider=document.getElementById("electricProvider").value,meterType=document.getElementById("meterType").value,meter=document.getElementById("meterNumber").value.trim(),amount=Number(document.getElementById("electricAmount").value);if(!provider||!meterType||!meter||!amount){message("Please complete all electricity fields.");return}if(amount<100){message("Minimum demo amount is ₦100.");return}if(!confirm("Demo bill payment only. No real payment will be made. Continue?"))return;await saveTransaction("Electricity",provider,meterType+" - "+meter,amount)}
-async function payCable(){const provider=document.getElementById("cableProvider").value,card=document.getElementById("smartcard").value.trim(),plan=document.getElementById("cablePackage"),amount=Number(plan.value),name=plan.selectedOptions[0]?.text||"";if(!provider||!card||!amount){message("Please complete all Cable TV fields.");return}if(!confirm("Demo Cable TV subscription only. Continue?"))return;await saveTransaction("Cable TV",provider,card+" - "+name,amount)}
-const examProducts={WAEC:[{name:"WAEC Result Checker",price:3500},{name:"WAEC GCE",price:5000},{name:"WAEC International",price:5000},{name:"WAEC External / Private Candidate",price:5000}],NECO:[{name:"NECO Result Checker",price:1500},{name:"NECO SSCE Internal",price:5000},{name:"NECO SSCE External",price:5000},{name:"NECO BECE",price:3000}],JAMB:[{name:"JAMB UTME PIN",price:5000},{name:"JAMB Direct Entry",price:5000}],NABTEB:[{name:"NABTEB Result Checker",price:1500},{name:"NABTEB Registration - Demo",price:5000}],NBAIS:[{name:"NBAIS Examination - Demo",price:3000},{name:"NBAIS Result Checker - Demo",price:1500}],NCEE:[{name:"NCEE Registration - Demo",price:3000}]};
-function updateExamProducts(){const body=document.getElementById("examBody").value,select=document.getElementById("examProduct");select.innerHTML='<option value="">Select Service</option>';(examProducts[body]||[]).forEach((item,i)=>{const opt=document.createElement("option");opt.value=String(i);opt.textContent=item.name+" - ₦"+item.price.toLocaleString()+" (Demo)";select.appendChild(opt)})}
-async function buyExam(){const body=document.getElementById("examBody").value,select=document.getElementById("examProduct"),ref=document.getElementById("examReference").value.trim();if(!body||select.value===""||!ref){message("Please complete all examination fields.");return}const item=examProducts[body]?.[Number(select.value)];if(!item){message("Select a valid service.");return}if(!confirm("DEMO ONLY. No real examination PIN or registration will be provided. Continue?"))return;const ok=await saveTransaction("Exam Service",body,ref+" - "+item.name,item.price);if(ok)document.getElementById("examReference").value=""}
-async function checkAdmin(){const button=document.getElementById("adminNav");button.style.display="none";if(!currentUser)return;const {data,error}=await db.rpc("is_kore_admin");if(!error&&data===true)button.style.display="block"}
-async function openAdmin(){if(!currentUser){showPage("login");return}const {data,error}=await db.rpc("is_kore_admin");if(error||data!==true){message("Admin access denied.");showPage("home");return}showPage("admin");await loadAdminDashboard()}
-async function updateDemoStatus(id){const select=document.getElementById("status_"+id);if(!select)return;const status=select.value;if(!["demo","pending","successful","failed"].includes(status)){message("Invalid status.");return}if(!confirm("Change this demo transaction status to "+status.toUpperCase()+"?"))return;message("Updating status...");const {data,error}=await db.rpc("kore_admin_update_status",{transaction_id:id,new_status:status});if(error){message("Status update failed: "+error.message);return}if(data!==true){message("Transaction was not found.");return}message("Demo status updated.");await loadAdminDashboard()}
-async function loadAdminDashboard(){const {data,error}=await db.from("transactions").select("id,type,network,details,amount,status,created_at").order("created_at",{ascending:false});if(error){message("Admin error: "+error.message);return}const rows=data||[];document.getElementById("adminTotal").textContent=rows.length;document.getElementById("adminAmount").textContent="₦"+rows.reduce((s,t)=>s+Number(t.amount||0),0).toLocaleString();const count=await db.rpc("kore_admin_user_count");if(count.error)message("Users count error: "+count.error.message);else document.getElementById("adminUsers").textContent=Number(count.data).toLocaleString();const result=await db.rpc("kore_admin_users_list"),usersBox=document.getElementById("adminUsersList");if(result.error)usersBox.textContent="Users list error: "+result.error.message;else if(!result.data?.length)usersBox.textContent="No registered users yet.";else usersBox.innerHTML=result.data.map(u=>`<div class="history-item"><b>${escapeText(u.user_label)}</b><p class="small">Joined: ${escapeText(new Date(u.joined_at).toLocaleDateString())}</p><p>Email Status: <b>${u.email_verified?"Verified":"Not Verified"}</b></p></div>`).join("");const box=document.getElementById("adminHistory");if(!rows.length){box.textContent="No transactions yet.";return}box.innerHTML=rows.map(t=>{const id=String(t.id),status=["demo","pending","successful","failed"].includes(t.status)?t.status:"demo";return `<div class="history-item"><b>${escapeText(t.type)} - ${escapeText(t.network)}</b><p>${escapeText(t.details)}</p><b>₦${Number(t.amount||0).toLocaleString()}</b><p class="small">${escapeText(new Date(t.created_at).toLocaleString())}</p><p>Current Status: <b>${escapeText(t.status).toUpperCase()}</b></p><div class="status-update"><label>Change Demo Status</label><select id="status_${id}"><option value="demo" ${status==="demo"?"selected":""}>DEMO</option><option value="pending" ${status==="pending"?"selected":""}>PENDING</option><option value="successful" ${status==="successful"?"selected":""}>SUCCESSFUL</option><option value="failed" ${status==="failed"?"selected":""}>FAILED</option></select><button onclick="updateDemoStatus('${id}')">Update Status</button></div></div>`}).join("")}
-async function logout(){const {error}=await db.auth.signOut();if(error){message(error.message);return}currentUser=null;document.getElementById("adminNav").style.display="none";message("Logged out successfully.");showPage("login")}
-async function checkSession(){const {data,error}=await db.auth.getSession();if(error){message(error.message);showPage("login");return}if(data.session){currentUser=data.session.user;loadProfile(currentUser);await checkAdmin();await openHome()}else{currentUser=null;document.getElementById("adminNav").style.display="none";showPage("login")}}
-db.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){currentUser=session?.user||null;showPage("reset");message("Enter and confirm your new password.")}});
+async function submitDeposit(){
+  const method=document.getElementById("depositMethod").value;
+  const amount=Number(document.getElementById("depositAmount").value);
+  const reference=document.getElementById("depositReference").value.trim();
+  if(!method||!amount||amount<100){message("Choose OPay or PalmPay and enter at least ₦100.");return}
+  if(!confirm("DEMO ONLY: no money will be transferred and your wallet will not be credited. Save this test request?"))return;
+  const ok=await saveTransaction("Demo Deposit",method,(reference||"No reference supplied")+" - TEST REQUEST ONLY",amount);
+  if(ok){
+    document.getElementById("depositAmount").value="";
+    document.getElementById("depositReference").value="";
+    await loadDepositHistory();
+  }
+}
+async function loadDepositHistory(){
+  const box=document.getElementById("depositHistory");
+  if(!currentUser){box.textContent="Login to view demo deposit requests.";return}
+  const {data,error}=await db.from("transactions").select("id,type,network,details,amount,status,created_at").eq("user_id",currentUser.id).eq("type","Demo Deposit").order("created_at",{ascending:false});
+  if(error){box.textContent="Unable to load deposit history: "+error.message;return}
+  box.innerHTML=data?.length?data.map(renderTransaction).join(""):"No demo deposits yet.";
+}
+async function buyData(){
+  const network=document.getElementById("dataNetwork").value;
+  const type=document.getElementById("dataType").value;
+  const phone=document.getElementById("dataPhone").value.trim();
+  const plan=document.getElementById("dataPlan");
+  const amount=Number(plan.value);
+  const planName=plan.selectedOptions[0]?.text||"";
+  if(!network||!type||!phone||!amount){message("Please complete all data fields.");return}
+  if(!/^0\d{10}$/.test(phone)){message("Enter a valid 11-digit phone number.");return}
+  if(!confirm("DEMO ORDER ONLY. No real data will be purchased. Continue?"))return;
+  const ok=await saveTransaction("Data",network,type+" - "+phone+" - "+planName,amount);
+  if(ok)alert("Demo data order saved. No data was purchased.");
+}
+async function buyAirtime(){
+  const network=document.getElementById("airNetwork").value;
+  const phone=document.getElementById("airPhone").value.trim();
+  const amount=Number(document.getElementById("airAmount").value);
+  if(!network||!phone||!amount){message("Please complete all airtime fields.");return}
+  if(!/^0\d{10}$/.test(phone)||amount<50){message("Enter a valid phone number and amount of at least ₦50.");return}
+  if(!confirm("Demo order only. No real airtime will be purchased. Continue?"))return;
+  const ok=await saveTransaction("Airtime",network,phone,amount);
+  if(ok)alert("Demo airtime order saved.");
+}
+async function payElectricity(){
+  const provider=document.getElementById("electricProvider").value;
+  const meterType=document.getElementById("meterType").value;
+  const meter=document.getElementById("meterNumber").value.trim();
+  const amount=Number(document.getElementById("electricAmount").value);
+  if(!provider||!meterType||!meter||!amount){message("Please complete all electricity fields.");return}
+  if(amount<100){message("Minimum demo amount is ₦100.");return}
+  if(!confirm("Demo bill payment only. No real payment will be made. Continue?"))return;
+  await saveTransaction("Electricity",provider,meterType+" - "+meter,amount);
+}
+async function payCable(){
+  const provider=document.getElementById("cableProvider").value;
+  const card=document.getElementById("smartcard").value.trim();
+  const plan=document.getElementById("cablePackage");
+  const amount=Number(plan.value);
+  const name=plan.selectedOptions[0]?.text||"";
+  if(!provider||!card||!amount){message("Please complete all Cable TV fields.");return}
+  if(!confirm("Demo Cable TV subscription only. Continue?"))return;
+  await saveTransaction("Cable TV",provider,card+" - "+name,amount);
+}
+const examProducts={
+  WAEC:[{name:"WAEC Result Checker",price:3500},{name:"WAEC GCE",price:5000},{name:"WAEC International",price:5000},{name:"WAEC External / Private Candidate",price:5000}],
+  NECO:[{name:"NECO Result Checker",price:1500},{name:"NECO SSCE Internal",price:5000},{name:"NECO SSCE External",price:5000},{name:"NECO BECE",price:3000}],
+  JAMB:[{name:"JAMB UTME PIN",price:5000},{name:"JAMB Direct Entry",price:5000}],
+  NABTEB:[{name:"NABTEB Result Checker",price:1500},{name:"NABTEB Registration - Demo",price:5000}],
+  NBAIS:[{name:"NBAIS Examination - Demo",price:3000},{name:"NBAIS Result Checker - Demo",price:1500}],
+  NCEE:[{name:"NCEE Registration - Demo",price:3000}]
+};
+function updateExamProducts(){
+  const body=document.getElementById("examBody").value;
+  const select=document.getElementById("examProduct");
+  select.innerHTML='<option value="">Select Service</option>';
+  (examProducts[body]||[]).forEach((item,i)=>{
+    const opt=document.createElement("option");
+    opt.value=String(i);opt.textContent=item.name+" - ₦"+item.price.toLocaleString()+" (Demo)";
+    select.appendChild(opt);
+  });
+}
+async function buyExam(){
+  const body=document.getElementById("examBody").value;
+  const select=document.getElementById("examProduct");
+  const ref=document.getElementById("examReference").value.trim();
+  if(!body||select.value===""||!ref){message("Please complete all examination fields.");return}
+  const item=examProducts[body]?.[Number(select.value)];
+  if(!item){message("Select a valid service.");return}
+  if(!confirm("DEMO ONLY. No real examination PIN or registration will be provided. Continue?"))return;
+  const ok=await saveTransaction("Exam Service",body,ref+" - "+item.name,item.price);
+  if(ok)document.getElementById("examReference").value="";
+}
+async function checkAdmin(){
+  const button=document.getElementById("adminNav");
+  button.style.display="none";
+  if(!currentUser)return;
+  const {data,error}=await db.rpc("is_kore_admin");
+  if(!error&&data===true)button.style.display="block";
+}
+async function openAdmin(){
+  if(!currentUser){showPage("login");return}
+  const {data,error}=await db.rpc("is_kore_admin");
+  if(error||data!==true){message("Admin access denied.");showPage("home");return}
+  showPage("admin");await loadAdminDashboard();
+}
+async function updateDemoStatus(id){
+  const select=document.getElementById("status_"+id);
+  if(!select)return;
+  const status=select.value;
+  if(!["demo","pending","successful","failed"].includes(status)){message("Invalid status.");return}
+  if(!confirm("Change this demo transaction status to "+status.toUpperCase()+"?"))return;
+  message("Updating status...");
+  const {data,error}=await db.rpc("kore_admin_update_status",{transaction_id:id,new_status:status});
+  if(error){message("Status update failed: "+error.message);return}
+  if(data!==true){message("Transaction was not found.");return}
+  message("Demo status updated.");await loadAdminDashboard();
+}
+async function loadAdminDashboard(){
+  const {data,error}=await db.from("transactions").select("id,type,network,details,amount,status,created_at").order("created_at",{ascending:false});
+  if(error){message("Admin error: "+error.message);return}
+  const rows=data||[];
+  document.getElementById("adminTotal").textContent=rows.length;
+  document.getElementById("adminAmount").textContent="₦"+rows.reduce((s,t)=>s+Number(t.amount||0),0).toLocaleString();
+  const count=await db.rpc("kore_admin_user_count");
+  if(count.error)message("Users count error: "+count.error.message);
+  else document.getElementById("adminUsers").textContent=Number(count.data).toLocaleString();
+  const result=await db.rpc("kore_admin_users_list");
+  const usersBox=document.getElementById("adminUsersList");
+  if(result.error)usersBox.textContent="Users list error: "+result.error.message;
+  else if(!result.data?.length)usersBox.textContent="No registered users yet.";
+  else usersBox.innerHTML=result.data.map(u=>`<div class="history-item"><b>${escapeText(u.user_label)}</b><p class="small">Joined: ${escapeText(new Date(u.joined_at).toLocaleDateString())}</p><p>Email Status: <b>${u.email_verified?"Verified":"Not Verified"}</b></p></div>`).join("");
+  const box=document.getElementById("adminHistory");
+  if(!rows.length){box.textContent="No transactions yet.";return}
+  box.innerHTML=rows.map(t=>{
+    const id=String(t.id);
+    const status=["demo","pending","successful","failed"].includes(t.status)?t.status:"demo";
+    return `<div class="history-item"><b>${escapeText(t.type)} - ${escapeText(t.network)}</b><p>${escapeText(t.details)}</p><b>₦${Number(t.amount||0).toLocaleString()}</b><p class="small">${escapeText(new Date(t.created_at).toLocaleString())}</p><p>Current Status: <b>${escapeText(t.status).toUpperCase()}</b></p><div class="status-update"><label>Change Demo Status</label><select id="status_${id}"><option value="demo" ${status==="demo"?"selected":""}>DEMO</option><option value="pending" ${status==="pending"?"selected":""}>PENDING</option><option value="successful" ${status==="successful"?"selected":""}>SUCCESSFUL</option><option value="failed" ${status==="failed"?"selected":""}>FAILED</option></select><button onclick="updateDemoStatus('${id}')">Update Status</button></div></div>`;
+  }).join("");
+}
+async function logout(){
+  const {error}=await db.auth.signOut();
+  if(error){message(error.message);return}
+  currentUser=null;
+  document.getElementById("adminNav").style.display="none";
+  document.getElementById("walletBalance").textContent="₦0.00";
+  message("Logged out successfully.");showPage("login");
+}
+async function checkSession(){
+  const {data,error}=await db.auth.getSession();
+  if(error){message(error.message);showPage("login");return}
+  if(data.session){
+    currentUser=data.session.user;loadProfile(currentUser);await checkAdmin();await openHome();
+  }else{
+    currentUser=null;document.getElementById("adminNav").style.display="none";showPage("login");
+  }
+}
+db.auth.onAuthStateChange((event,session)=>{
+  if(event==="PASSWORD_RECOVERY"){
+    currentUser=session?.user||null;showPage("reset");message("Enter and confirm your new password.");
+  }
+});
 checkSession();
 </script>
 </body>
