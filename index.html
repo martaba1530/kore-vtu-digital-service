@@ -36,6 +36,50 @@ a{color:#17669a;text-decoration:none;font-weight:bold}
 .receipt-paper{max-width:620px;margin:auto;border:1px dashed #9aa8ba;padding:22px;border-radius:12px;background:#fff}.receipt-paper h2{text-align:center;color:var(--navy)}.receipt-line{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #edf0f5;font-size:13px}.receipt-line b{text-align:right;overflow-wrap:anywhere}
 @media(max-width:360px){nav button{font-size:10px;padding:10px 7px}.dashboard-hero h2{font-size:19px}.service-box{padding:15px 8px}}
 @media print{body{background:#fff}header,nav,footer,#message,.no-print{display:none!important}main{max-width:100%;padding:0}.page{display:none!important}#receipt.page{display:block!important}.receipt-paper{border:0;box-shadow:none}}
+
+/* Compact mobile layout */
+body{overflow-x:hidden}
+header{padding:14px 10px}
+.brand{gap:10px}
+.brand-logo{width:43px;height:43px;font-size:25px;border-radius:12px}
+header h2{font-size:19px}
+header p{font-size:10px;letter-spacing:1.7px}
+nav{gap:5px;padding:8px}
+nav button{min-width:62px;padding:10px 8px;font-size:11px}
+main{padding:11px;max-width:760px}
+.card{padding:16px;margin-bottom:12px;border-radius:14px}
+input,select,textarea{padding:12px;margin:7px 0 10px;font-size:13px}
+textarea{min-height:90px}
+.action{padding:12px;font-size:13px}
+.dashboard-hero{padding:21px 17px;border-radius:16px;margin-bottom:12px}
+.dashboard-hero h2{font-size:20px}
+.dashboard-hero p{font-size:14px}
+.wallet-card{padding:18px;margin-bottom:13px;border-radius:16px}
+.wallet-card h2{font-size:27px;margin:10px 0}
+.wallet-card p{font-size:12px}
+.wallet-card button{padding:11px 16px}
+.section-title{font-size:16px;margin:18px 0 10px}
+.service-grid{gap:9px}
+.service-box{padding:15px 8px;border-radius:13px}
+.service-icon{font-size:25px}
+.service-box b{font-size:12px}
+.service-box small{font-size:10px}
+.summary-grid{gap:9px}
+.summary-box{padding:13px}
+.summary-box h2{font-size:19px}
+.dashboard-recent{padding:13px}
+.history-item{padding:12px;margin:9px 0}
+.receipt-paper{padding:16px}
+footer{padding:14px 12px;text-align:center;overflow-wrap:anywhere}
+footer b{display:block;font-size:14px;line-height:1.4}
+footer p{font-size:12px;margin:8px 0}
+@media(max-width:480px){
+  main{padding:9px}
+  .dashboard-hero h2{font-size:19px}
+  .wallet-card h2{font-size:25px}
+  .receipt-line{font-size:12px}
+}
+
 </style>
 </head>
 <body>
@@ -67,7 +111,12 @@ a{color:#17669a;text-decoration:none;font-weight:bold}
 <div class="service-box" onclick="showPage('exams')"><div class="service-icon">🎓</div><b>Exam Services</b><small>WAEC, NECO, JAMB & Others</small></div>
 <div class="service-box" onclick="openHistory()"><div class="service-icon">📋</div><b>History</b><small>View transactions</small></div>
 <div class="service-box" onclick="showPage('support')"><div class="service-icon">🎧</div><b>Support</b><small>Send a support request</small></div></div>
-<h3 class="section-title">Transaction Summary</h3><div class="summary-grid"><div class="summary-box"><p>Total Transactions</p><h2 id="dashTotal">0</h2></div><div class="summary-box"><p>Demo Transaction Value</p><h2 id="dashAmount">₦0</h2></div></div>
+<h3 class="section-title">Transaction Summary</h3><div class="summary-grid">
+<div class="summary-box"><p>Total Transactions</p><h2 id="dashTotal">0</h2></div>
+<div class="summary-box"><p>Successful</p><h2 id="dashSuccessful">0</h2></div>
+<div class="summary-box"><p>Pending</p><h2 id="dashPending">0</h2></div>
+<div class="summary-box"><p>Demo Transaction Value</p><h2 id="dashAmount">₦0</h2></div>
+</div>
 <h3 class="section-title">Recent Transactions</h3><div class="dashboard-recent"><div id="recentTransactions">Loading transactions...</div><button class="action" onclick="openHistory()">VIEW ALL TRANSACTIONS</button></div>
 <p class="small" style="text-align:center;margin-top:18px">KORE VTU & DIGITAL SERVICE · Demo Version</p></section>
 <section id="fund" class="page"><div class="card"><h3>Fund Wallet</h3><span class="demo-label">DEMO ONLY</span>
@@ -162,6 +211,8 @@ async function loadDashboardSummary(){
  const {data,error}=await db.from("transactions").select("id,type,network,details,amount,status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false});
  if(error){box.textContent="Unable to load transactions: "+error.message;return}
  const rows=data||[];document.getElementById("dashTotal").textContent=rows.length;
+ document.getElementById("dashSuccessful").textContent=rows.filter(t=>t.status==="successful").length;
+ document.getElementById("dashPending").textContent=rows.filter(t=>t.status==="pending").length;
  document.getElementById("dashAmount").textContent="₦"+rows.reduce((s,t)=>s+Number(t.amount||0),0).toLocaleString();
  box.innerHTML=rows.length?rows.slice(0,5).map(renderTransaction).join(""):"No transactions yet."
 }
