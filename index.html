@@ -601,17 +601,19 @@ async function loadAdminDashboard(){
     searchResults.textContent="No matching users found.";
     return;
    }
-
-   searchResults.innerHTML=filtered.map(u=>`
-    <div class="history-item">
-     <b>${escapeText(u.user_label)}</b>
-     <p class="small">${escapeText(u.user_email)}</p>
-     <p class="small">Joined: ${escapeText(new Date(u.joined_at).toLocaleDateString())}</p>
-     <p>Email Status:
-      <b>${u.email_verified?"Verified":"Not Verified"}</b>
-     </p>
-    </div>
-   `).join("");
+searchResults.innerHTML=filtered.map(u=>`
+ <div class="history-item">
+  <b>${escapeText(u.user_label)}</b>
+  <p class="small">${escapeText(u.user_email)}</p>
+  <p class="small">Joined: ${escapeText(new Date(u.joined_at).toLocaleDateString())}</p>
+  <p>Email Status:
+   <b>${u.email_verified?"Verified":"Not Verified"}</b>
+  </p>
+  <button class="action" onclick="viewAdminUser('${escapeText(u.user_id)}')">
+   VIEW USER DETAILS
+  </button>
+ </div>
+`).join("");
   }
 
   searchInput.addEventListener("input",()=>{
