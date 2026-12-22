@@ -655,6 +655,58 @@ searchResults.innerHTML=filtered.map(u=>`
 
  await loadAdminSupportRequests();
 }
+  async function viewAdminUser(userId){
+ const detailsBox=document.getElementById("adminUserDetails");
+
+ detailsBox.style.display="block";
+ detailsBox.innerHTML="Loading user details...";
+
+ const {data:users,error}=await db.rpc("kore_admin_users_list");
+
+ if(error){
+  detailsBox.textContent="Error: "+error.message;
+  return;
+ }
+
+ const user=(users||[]).find(u=>u.user_id===userId);
+
+ if(!user){
+  detailsBox.textContent="User not found.";
+  return;
+ }
+
+ const {data:transactions,error:txError}=await db
+  .from("transactions")
+  .select("type,network,details,amount,status,created_at")
+  .eq("user_id",userId)
+  .order("created_at",{ascending:false});
+
+ if(txError){
+  detailsBox.textContent="Transaction error: "+txError.message;
+  return;
+ }
+
+ const rows=transactions||[];
+
+ detailsBox.innerHTML=`
+  <h3>USER DETAILS</h3>
+  <p><b>Name:</b> ${escapeText(user.user_label)}</p>
+  <p><b>Email:</b> ${escapeText(user.user_email)}</p>
+  <p><b>Joined:</b> ${escapeText(new Date(user.joined_at).toLocaleDateString())}</p>
+  <p><b>Email Status:</b> ${user.email_verified?"Verified":"Not Verified"}</p>
+  <h3>User Transactions (${rows.length})</h3>
+  ${rows.length?rows.map(t=>`
+   <div class="history-item">
+    <b>${escapeText(t.type)} - ${escapeText(t.network)}</b>
+    <p>${escapeText(t.details)}</p>
+    <p>₦${Number(t.amount||0).toLocaleString()}</p>
+    <p>Status: ${escapeText(t.status)}</p>
+    <p class="small">${escapeText(new Date(t.created_at).toLocaleString())}</p>
+   </div>
+  `).join(""):"No transactions found."}
+  <button class="action secondary" onclick="document.getElementById('adminUserDetails').style.display='none'">CLOSE</button>
+ `;
+}
 async function logout(){
  const {error}=await db.auth.signOut();if(error){message(error.message);return}
  currentUser=null;document.getElementById("adminNav").style.display="none";document.getElementById("walletBalance").textContent="₦0.00";
