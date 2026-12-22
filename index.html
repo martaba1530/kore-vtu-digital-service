@@ -281,7 +281,7 @@ async function saveTransaction(type,network,details,amount){
  const service=serviceMap[type];
  if(service){
    const {data:sessionData}=await db.auth.getSession();
-   const {data:demoResult,error:demoError}=await db.functions.invoke("kore-vtu-demo",{body:{service}});
+   const {data:demoResult,error:demoError}=await db.functions.invoke("Kore-vtu-demo-",{body:{service}});
    if(demoError||!demoResult?.success||demoResult?.status!=="demo"){
      message("KORE demo service check failed. Please try again: "+(demoError?.message||"No valid demo response."));
      return false;
