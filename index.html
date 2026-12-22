@@ -547,20 +547,110 @@ async function deleteDemoTransaction(id){
 }
 async function loadAdminDashboard(){
  const {data,error}=await db.from("transactions").select("id,type,network,details,amount,status,created_at").order("created_at",{ascending:false});
- if(error){message("Admin error: "+error.message);return}
- const rows=data||[];document.getElementById("adminTotal").textContent=rows.length;
- document.getElementById("adminAmount").textContent="₦"+rows.reduce((s,t)=>s+Number(t.amount||0),0).toLocaleString();
- const count=await db.rpc("kore_admin_user_count");if(count.error)message("Users count error: "+count.error.message);else document.getElementById("adminUsers").textContent=Number(count.data).toLocaleString();
- const result=await db.rpc("kore_admin_users_list"),usersBox=document.getElementById("adminUsersList");
- if(result.error)usersBox.textContent="Users list error: "+result.error.message;
- else if(!result.data?.length)usersBox.textContent="No registered users yet.";
- else usersBox.innerHTML=result.data.map(u=>`<div class="history-item"><b>${escapeText(u.user_label)}</b><p class="small">Joined: ${escapeText(new Date(u.joined_at).toLocaleDateString())}</p><p>Email Status: <b>${u.email_verified?"Verified":"Not Verified"}</b></p></div>`).join("");
+
+ if(error){
+  message("Admin error: "+error.message);
+  return;
+ }
+
+ const rows=data||[];
+
+ document.getElementById("adminTotal").textContent=rows.length;
+
+ document.getElementById("adminAmount").textContent="₦"+
+ rows.reduce((s,t)=>s+Number(t.amount||0),0).toLocaleString();
+
+ const count=await db.rpc("kore_admin_user_count");
+
+ if(count.error){
+  message("Users count error: "+count.error.message);
+ }else{
+  document.getElementById("adminUsers").textContent=
+  Number(count.data).toLocaleString();
+ }
+
+ const result=await db.rpc("kore_admin_users_list");
+ const usersBox=document.getElementById("adminUsersList");
+
+ if(result.error){
+  usersBox.textContent="Users list error: "+result.error.message;
+ }else{
+  const users=result.data||[];
+
+  usersBox.innerHTML=`
+   <input id="adminUserSearchInput"
+    type="search"
+    placeholder="Search by name or email..."
+    style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:12px;box-sizing:border-box;">
+
+   <div id="adminUserSearchResults"></div>
+  `;
+
+  const searchInput=document.getElementById("adminUserSearchInput");
+  const searchResults=document.getElementById("adminUserSearchResults");
+
+  function renderUsers(query=""){
+   const q=query.toLowerCase().trim();
+
+   const filtered=users.filter(u=>
+    String(u.user_label||"").toLowerCase().includes(q) ||
+    String(u.user_email||"").toLowerCase().includes(q)
+   );
+
+   if(!filtered.length){
+    searchResults.textContent="No matching users found.";
+    return;
+   }
+
+   searchResults.innerHTML=filtered.map(u=>`
+    <div class="history-item">
+     <b>${escapeText(u.user_label)}</b>
+     <p class="small">${escapeText(u.user_email)}</p>
+     <p class="small">Joined: ${escapeText(new Date(u.joined_at).toLocaleDateString())}</p>
+     <p>Email Status:
+      <b>${u.email_verified?"Verified":"Not Verified"}</b>
+     </p>
+    </div>
+   `).join("");
+  }
+
+  searchInput.addEventListener("input",()=>{
+   renderUsers(searchInput.value);
+  });
+
+  renderUsers();
+ }
+
  const box=document.getElementById("adminHistory");
+
  box.innerHTML=rows.length?rows.map(t=>{
-  const id=String(t.id),status=["demo","pending","successful","failed"].includes(t.status)?t.status:"demo";
-  return `<div class="history-item"><b>${escapeText(t.type)} - ${escapeText(t.network)}</b><p>${escapeText(t.details)}</p><b>₦${Number(t.amount||0).toLocaleString()}</b><p class="small">${escapeText(new Date(t.created_at).toLocaleString())}</p><p>Current Status: <b>${escapeText(t.status).toUpperCase()}</b></p>${receiptButton(id)}<div class="status-update"><label>Change Demo Status</label><select id="status_${escapeText(id)}"><option value="demo" ${status==="demo"?"selected":""}>DEMO</option><option value="pending" ${status==="pending"?"selected":""}>PENDING</option><option value="successful" ${status==="successful"?"selected":""}>SUCCESSFUL</option><option value="failed" ${status==="failed"?"selected":""}>FAILED</option></select><button onclick="updateDemoStatus('${escapeText(id)}')">Update Status</button>${t.status==="demo"?`<button class="danger" onclick="deleteDemoTransaction('${escapeText(id)}')">DELETE DEMO TRANSACTION</button>`:""}</div></div>`
+  const id=String(t.id);
+  const status=["demo","pending","successful","failed"].includes(t.status)?t.status:"demo";
+
+  return `
+   <div class="history-item">
+    <b>${escapeText(t.type)} - ${escapeText(t.network)}</b>
+    <p>${escapeText(t.details)}</p>
+    <b>₦${Number(t.amount||0).toLocaleString()}</b>
+    <p class="small">${escapeText(new Date(t.created_at).toLocaleString())}</p>
+    <p>Current Status: <b>${escapeText(t.status).toUpperCase()}</b></p>
+    ${receiptButton(id)}
+    <div class="status-update">
+     <label>Change Demo Status</label>
+     <select id="status_${escapeText(id)}">
+      <option value="demo" ${status==="demo"?"selected":""}>DEMO</option>
+      <option value="pending" ${status==="pending"?"selected":""}>PENDING</option>
+      <option value="successful" ${status==="successful"?"selected":""}>SUCCESSFUL</option>
+      <option value="failed" ${status==="failed"?"selected":""}>FAILED</option>
+     </select>
+     <button onclick="updateDemoStatus('${escapeText(id)}')">Update Status</button>
+     ${t.status==="demo"?`<button class="danger" onclick="deleteDemoTransaction('${escapeText(id)}')">DELETE DEMO TRANSACTION</button>`:""}
+    </div>
+   </div>
+  `;
  }).join(""):"No transactions yet.";
- await loadAdminSupportRequests()
+
+ await loadAdminSupportRequests();
 }
 async function logout(){
  const {error}=await db.auth.signOut();if(error){message(error.message);return}
