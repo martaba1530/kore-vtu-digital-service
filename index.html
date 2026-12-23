@@ -599,6 +599,46 @@ if(weeklyUsers.error){
 const result=await db.rpc("kore_admin_users_list");
 
  const result=await db.rpc("kore_admin_users_list");
+ 
+async function loadAdminDashboard(){
+ const {data,error}=await db
+  .from("transactions")
+  .select("id,type,network,details,amount,status,created_at")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  message("Admin error: "+error.message);
+  return;
+ }
+
+ const rows=data||[];
+
+ document.getElementById("adminTotal").textContent=rows.length;
+
+ document.getElementById("adminAmount").textContent="₦"+
+  rows.reduce((s,t)=>s+Number(t.amount||0),0).toLocaleString();
+
+ const count=await db.rpc("kore_admin_user_count");
+
+ if(count.error){
+  message("Users count error: "+count.error.message);
+ }else{
+  document.getElementById("adminUsers").textContent=
+   Number(count.data).toLocaleString();
+ }
+
+ const weeklyUsers=await db.rpc("kore_admin_new_users_week");
+
+ if(weeklyUsers.error){
+  message("New users error: "+weeklyUsers.error.message);
+ }else{
+  const weeklyBox=document.getElementById("adminNewUsersWeek");
+  if(weeklyBox){
+   weeklyBox.textContent=Number(weeklyUsers.data).toLocaleString();
+  }
+ }
+
+ const result=await db.rpc("kore_admin_users_list");
  const usersBox=document.getElementById("adminUsersList");
 
  if(result.error){
@@ -611,9 +651,8 @@ const result=await db.rpc("kore_admin_users_list");
     type="search"
     placeholder="Search by name or email..."
     style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:12px;box-sizing:border-box;">
-
-<div id="adminUserSearchResults"></div>
-<div id="adminUserDetails" class="card" style="display:none;margin-top:15px;"></div>
+   <div id="adminUserSearchResults"></div>
+   <div id="adminUserDetails" class="card" style="display:none;margin-top:15px;"></div>
   `;
 
   const searchInput=document.getElementById("adminUserSearchInput");
@@ -631,19 +670,18 @@ const result=await db.rpc("kore_admin_users_list");
     searchResults.textContent="No matching users found.";
     return;
    }
-searchResults.innerHTML=filtered.map(u=>`
- <div class="history-item">
-  <b>${escapeText(u.user_label)}</b>
-  <p class="small">${escapeText(u.user_email)}</p>
-  <p class="small">Joined: ${escapeText(new Date(u.joined_at).toLocaleDateString())}</p>
-  <p>Email Status:
-   <b>${u.email_verified?"Verified":"Not Verified"}</b>
-  </p>
-  <button class="action" onclick="viewAdminUser('${escapeText(u.user_id)}')">
-   VIEW USER DETAILS
-  </button>
- </div>
-`).join("");
+
+   searchResults.innerHTML=filtered.map(u=>`
+    <div class="history-item">
+     <b>${escapeText(u.user_label)}</b>
+     <p class="small">${escapeText(u.user_email)}</p>
+     <p class="small">Joined: ${escapeText(new Date(u.joined_at).toLocaleDateString())}</p>
+     <p>Email Status: <b>${u.email_verified?"Verified":"Not Verified"}</b></p>
+     <button class="action" onclick="viewAdminUser('${escapeText(u.user_id)}')">
+      VIEW USER DETAILS
+     </button>
+    </div>
+   `).join("");
   }
 
   searchInput.addEventListener("input",()=>{
@@ -684,6 +722,7 @@ searchResults.innerHTML=filtered.map(u=>`
 
  await loadAdminSupportRequests();
 }
+
   async function viewAdminUser(userId){
  const detailsBox=document.getElementById("adminUserDetails");
 
