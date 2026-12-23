@@ -36,8 +36,6 @@ a{color:#17669a;text-decoration:none;font-weight:bold}
 .receipt-paper{max-width:620px;margin:auto;border:1px dashed #9aa8ba;padding:22px;border-radius:12px;background:#fff}.receipt-paper h2{text-align:center;color:var(--navy)}.receipt-line{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #edf0f5;font-size:13px}.receipt-line b{text-align:right;overflow-wrap:anywhere}
 @media(max-width:360px){nav button{font-size:10px;padding:10px 7px}.dashboard-hero h2{font-size:19px}.service-box{padding:15px 8px}}
 @media print{body{background:#fff}header,nav,footer,#message,.no-print{display:none!important}main{max-width:100%;padding:0}.page{display:none!important}#receipt.page{display:block!important}.receipt-paper{border:0;box-shadow:none}}
-
-/* Compact mobile layout */
 body{overflow-x:hidden}
 header{padding:14px 10px}
 .brand{gap:10px}
@@ -79,8 +77,6 @@ footer p{font-size:12px;margin:8px 0}
   .wallet-card h2{font-size:25px}
   .receipt-line{font-size:12px}
 }
-
-
 .analytics-card{background:#fff;padding:15px;border-radius:15px;box-shadow:0 3px 12px #0001;margin-bottom:14px}
 .analytics-title{font-size:14px;font-weight:bold;color:#17345f;margin:4px 0 14px}
 .analytics-row{display:grid;grid-template-columns:82px 1fr 28px;gap:8px;align-items:center;margin:12px 0;font-size:12px}
@@ -88,26 +84,50 @@ footer p{font-size:12px;margin:8px 0}
 .analytics-fill{height:100%;border-radius:20px;min-width:0}
 .analytics-foot{font-size:11px;color:#778399;margin-top:12px;line-height:1.5}
 .analytics-empty{font-size:12px;color:#778399;padding:8px 0}
-
+.kore-admin-head{background:linear-gradient(135deg,#102344,#1c3d68);color:white;padding:22px;border-radius:16px;margin-bottom:16px}
+.kore-admin-head h2{margin:0 0 8px;color:#fff}
+.kore-admin-head p{margin:0;color:#d9e3f2}
+.kore-admin-badge{display:inline-block;background:#d6ad52;color:#102344;padding:5px 11px;border-radius:20px;font-size:11px;font-weight:bold;margin-bottom:12px}
+.kore-admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kore-admin-stat{background:#fff;border:1px solid #e5eaf1;border-left:4px solid #d6ad52;border-radius:13px;padding:16px;min-width:0}
+.kore-admin-stat p{margin:0 0 9px;color:#64748b;font-size:12px}
+.kore-admin-stat h2{margin:0;color:#102344;font-size:23px;overflow-wrap:anywhere}
+.kore-admin-panel{background:#fff;border:1px solid #e5eaf1;border-radius:14px;padding:16px;margin-bottom:15px}
+.kore-admin-panel h3{color:#102344;margin-top:0}
+.kore-admin-actions{display:flex;flex-wrap:wrap;gap:10px}
+.kore-admin-actions button{flex:1;min-width:120px}
+@media(max-width:360px){.kore-admin-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header><div class="brand"><div class="brand-logo">K</div><div><h2>KORE VTU</h2><p>& DIGITAL SERVICE</p></div></div></header>
 <nav>
-<button onclick="openHome()">Home</button><button onclick="showPage('data')">Data</button><button onclick="showPage('airtime')">Airtime</button><button onclick="openHistory()">History</button><button onclick="showPage('profile')">Profile</button><button onclick="showPage('support')">Support</button><button id="adminNav" style="display:none;background:#087b51;color:white" onclick="openAdmin()">Admin</button><button onclick="logout()">Logout</button>
+<button onclick="openHome()">Home</button>
+<button onclick="showPage('data')">Data</button>
+<button onclick="showPage('airtime')">Airtime</button>
+<button onclick="openHistory()">History</button>
+<button onclick="showPage('profile')">Profile</button>
+<button onclick="showPage('support')">Support</button>
+<button id="adminNav" style="display:none;background:#087b51;color:white" onclick="openAdmin()">Admin</button>
+<button onclick="logout()">Logout</button>
 </nav>
-<main><div id="message" class="notice" role="status"></div>
+<main>
+<div id="message" class="notice" role="status"></div>
+
 <section id="register" class="page"><div class="card"><h3>Create Account</h3><p class="small">Join KORE VTU & DIGITAL SERVICE.</p>
 <input id="regname" placeholder="Full Name"><input id="regphone" placeholder="Phone Number"><input id="regemail" type="email" placeholder="Email Address">
 <div class="password-row"><input id="regpass" type="password" placeholder="Password"><button type="button" onclick="togglePassword('regpass',this)">Show</button></div>
 <button class="action" onclick="register()">Create Account</button><p>Already registered? <a href="#" onclick="showPage('login');return false">Login</a></p></div></section>
+
 <section id="login" class="page"><div class="card"><h3>Welcome Back</h3><p class="small">Login to your KORE account.</p><input id="loginemail" type="email" placeholder="Email Address">
 <div class="password-row"><input id="loginpass" type="password" placeholder="Password"><button type="button" onclick="togglePassword('loginpass',this)">Show</button></div>
 <button class="action" onclick="login()">Login</button><p><a href="#" onclick="resetPassword();return false">Forgot Password?</a></p><p>New user? <a href="#" onclick="showPage('register');return false">Create Account</a></p></div></section>
+
 <section id="reset" class="page"><div class="card"><h3>Set New Password</h3><p>Enter your new password below.</p>
 <div class="password-row"><input id="newpass" type="password" placeholder="New Password"><button type="button" onclick="togglePassword('newpass',this)">Show</button></div>
 <div class="password-row"><input id="confirmpass" type="password" placeholder="Confirm New Password"><button type="button" onclick="togglePassword('confirmpass',this)">Show</button></div>
 <button class="action" onclick="saveNewPassword()">Update Password</button></div></section>
+
 <section id="home" class="page">
 <div class="dashboard-hero"><span class="hero-tag">WELCOME TO KORE</span><h2>KORE VTU & DIGITAL SERVICE</h2><p id="welcome">Welcome to KORE VTU.</p><p>Your trusted digital service platform.</p></div>
 <div class="wallet-card"><p>MY DEMO WALLET BALANCE</p><h2 id="walletBalance">₦0.00</h2><p>Demo Available Balance</p><button onclick="showPage('fund')">＋ FUND WALLET</button></div>
@@ -119,7 +139,8 @@ footer p{font-size:12px;margin:8px 0}
 <div class="service-box" onclick="showPage('cable')"><div class="service-icon">📺</div><b>Cable TV</b><small>Demo subscription</small></div>
 <div class="service-box" onclick="showPage('exams')"><div class="service-icon">🎓</div><b>Exam Services</b><small>WAEC, NECO, JAMB & Others</small></div>
 <div class="service-box" onclick="openHistory()"><div class="service-icon">📋</div><b>History</b><small>View transactions</small></div>
-<div class="service-box" onclick="showPage('support')"><div class="service-icon">🎧</div><b>Support</b><small>Send a support request</small></div></div>
+<div class="service-box" onclick="showPage('support')"><div class="service-icon">🎧</div><b>Support</b><small>Send a support request</small></div>
+</div>
 <h3 class="section-title">Transaction Summary</h3><div class="summary-grid">
 <div class="summary-box"><p>Total Transactions</p><h2 id="dashTotal">0</h2></div>
 <div class="summary-box"><p>Successful</p><h2 id="dashSuccessful">0</h2></div>
@@ -127,17 +148,12 @@ footer p{font-size:12px;margin:8px 0}
 <div class="summary-box"><p>Demo Transaction Value</p><h2 id="dashAmount">₦0</h2></div>
 </div>
 <h3 class="section-title">Transaction Analytics</h3>
-<div class="analytics-card">
-  <div class="analytics-title">Transaction Status Overview</div>
-  <div id="statusAnalytics"><div class="analytics-empty">Loading analytics...</div></div>
-  <div class="analytics-foot">Shows the current status of your demo transactions.</div>
-</div>
-<div class="analytics-card">
-  <div class="analytics-title">Services Used</div>
-  <div id="serviceAnalytics"><div class="analytics-empty">Loading service data...</div></div>
-</div>
+<div class="analytics-card"><div class="analytics-title">Transaction Status Overview</div><div id="statusAnalytics"><div class="analytics-empty">Loading analytics...</div></div><div class="analytics-foot">Shows the current status of your demo transactions.</div></div>
+<div class="analytics-card"><div class="analytics-title">Services Used</div><div id="serviceAnalytics"><div class="analytics-empty">Loading service data...</div></div></div>
 <h3 class="section-title">Recent Transactions</h3><div class="dashboard-recent"><div id="recentTransactions">Loading transactions...</div><button class="action" onclick="openHistory()">VIEW ALL TRANSACTIONS</button></div>
-<p class="small" style="text-align:center;margin-top:18px">KORE VTU & DIGITAL SERVICE · Demo Version</p></section>
+<p class="small" style="text-align:center;margin-top:18px">KORE VTU & DIGITAL SERVICE · Demo Version</p>
+</section>
+
 <section id="fund" class="page"><div class="card"><h3>Fund Wallet</h3><span class="demo-label">DEMO ONLY</span>
 <p class="small">Choose a demo payment channel and record a test deposit request. No real money is transferred and your wallet will not be credited.</p>
 <label>Payment Channel</label><select id="depositMethod"><option value="">Select Payment Channel</option><option>OPay</option><option>PalmPay</option></select>
@@ -147,18 +163,26 @@ footer p{font-size:12px;margin:8px 0}
 <div class="notice">OPay and PalmPay are display options only. Do not send money to any account based on this demo screen.</div>
 <button class="action secondary" onclick="openHome()">Back Home</button></div>
 <div class="card"><h3>Deposit History</h3><div id="depositHistory">No demo deposits yet.</div></div></section>
+
 <section id="data" class="page"><div class="card"><h3>📶 Buy Data</h3><span class="demo-label">DEMO ORDER ONLY</span>
 <label>Network</label><select id="dataNetwork"><option value="">Select Network</option><option>MTN</option><option>Airtel</option><option>Glo</option><option>9mobile</option></select>
 <label>Data Type</label><select id="dataType"><option value="">Select Data Type</option><option>SME Data</option><option>Gifting Data</option><option>Corporate Data</option><option>CG Data</option></select>
 <label>Demo Phone Number</label><input id="dataPhone" type="tel" placeholder="08000000000">
 <label>Data Plan</label><select id="dataPlan"><option value="">Select Plan</option><option value="150">500MB - ₦150</option><option value="300">1GB - ₦300</option><option value="600">2GB - ₦600</option><option value="900">3GB - ₦900</option><option value="1500">5GB - ₦1,500</option><option value="3000">10GB - ₦3,000</option></select>
 <button class="action" onclick="buyData()">Continue (Demo)</button></div></section>
+
 <section id="airtime" class="page"><div class="card"><h3>📱 Buy Airtime</h3><span class="demo-label">DEMO ORDER ONLY</span><label>Network</label><select id="airNetwork"><option value="">Select Network</option><option>MTN</option><option>Airtel</option><option>Glo</option><option>9mobile</option></select><label>Demo Phone Number</label><input id="airPhone" type="tel" placeholder="08000000000"><label>Amount (₦)</label><input id="airAmount" type="number" min="50" placeholder="Enter Amount"><button class="action" onclick="buyAirtime()">Continue (Demo)</button></div></section>
+
 <section id="electricity" class="page"><div class="card"><h3>💡 Electricity Bill</h3><span class="demo-label">DEMO ONLY</span><label>Electricity Provider</label><select id="electricProvider"><option value="">Select Provider</option><option>IKEDC</option><option>EKEDC</option><option>Abuja Electricity</option><option>Kano Electricity</option><option>Jos Electricity</option></select><label>Meter Type</label><select id="meterType"><option value="">Select Meter Type</option><option>Prepaid</option><option>Postpaid</option></select><label>Demo Meter Number</label><input id="meterNumber" placeholder="DEMO-12345"><label>Amount (₦)</label><input id="electricAmount" type="number" min="100" placeholder="Enter Amount"><button class="action" onclick="payElectricity()">Continue (Demo)</button></div></section>
+
 <section id="cable" class="page"><div class="card"><h3>📺 Cable TV</h3><span class="demo-label">DEMO ONLY</span><label>Provider</label><select id="cableProvider"><option value="">Select Provider</option><option>DStv</option><option>GOtv</option><option>Startimes</option></select><label>Demo Smartcard Number</label><input id="smartcard" placeholder="DEMO-12345"><label>Package</label><select id="cablePackage"><option value="">Select Package</option><option value="1000">Basic - ₦1,000</option><option value="2000">Standard - ₦2,000</option><option value="3000">Premium - ₦3,000</option></select><button class="action" onclick="payCable()">Continue (Demo)</button></div></section>
+
 <section id="exams" class="page"><div class="card"><h3>🎓 Examination Services</h3><span class="demo-label">DEMO ONLY</span><p class="small">No real examination PIN, result checker or registration will be provided.</p><label>Examination Body</label><select id="examBody" onchange="updateExamProducts()"><option value="">Select Examination Body</option><option>WAEC</option><option>NECO</option><option>JAMB</option><option>NABTEB</option><option>NBAIS</option><option>NCEE</option></select><label>Examination / Service Type</label><select id="examProduct"><option value="">Select Examination Body First</option></select><label>Demo Reference</label><input id="examReference" placeholder="DEMO-EXAM-001"><button class="action" onclick="buyExam()">Continue (Demo)</button><button class="action secondary" onclick="openHome()">Back Home</button></div></section>
+
 <section id="history" class="page"><div class="card"><h3>📋 Transaction History</h3><p class="small">Your saved demo transactions. Open a receipt to print or save it as PDF.</p><label for="historyFilter">Filter by Status</label><select id="historyFilter" onchange="displayHistory(this.value)"><option value="all">All Transactions</option><option value="successful">Successful</option><option value="pending">Pending</option><option value="failed">Failed</option><option value="demo">Demo</option></select><div id="historyList">Loading transactions...</div></div></section>
+
 <section id="profile" class="page"><div class="card"><h3>👤 My Profile</h3><p class="small">Your account information.</p><div id="profileinfo">Please login to view your profile.</div></div></section>
+
 <section id="support" class="page">
 <div class="card"><h3>🎧 Customer Support</h3><p class="small">Send a request about your demo account. Never include your password, PIN, or private credentials.</p>
 <label>Request Category</label><select id="supportCategory"><option value="">Select Category</option><option>Account / Login</option><option>Demo Transaction</option><option>Wallet Display</option><option>App Issue</option><option>Other</option></select>
@@ -166,222 +190,144 @@ footer p{font-size:12px;margin:8px 0}
 <label>Message</label><textarea id="supportMessage" maxlength="2000" placeholder="Describe the issue..."></textarea>
 <button class="action" onclick="submitSupportRequest()">Submit Support Request</button></div>
 <div class="card"><h3>My Support Requests</h3><div id="mySupportRequests">Loading requests...</div></div></section>
+
 <section id="receipt" class="page"><div class="card"><div class="section-heading no-print"><h3>Transaction Receipt</h3><span class="demo-label">DEMO RECEIPT</span></div><div id="receiptContent" class="receipt-paper">Select a transaction to view its receipt.</div><button class="action no-print" onclick="window.print()">PRINT / SAVE AS PDF</button><button class="action secondary no-print" onclick="openHistory()">Back to History</button></div></section>
 
 <section id="admin" class="page">
-
-<style>
-.kore-admin-head {
-  background: linear-gradient(135deg,#102344,#1c3d68);
-  color: white;
-  padding: 22px;
-  border-radius: 16px;
-  margin-bottom: 16px;
-}
-.kore-admin-head h2 {
-  margin: 0 0 8px;
-  color: #fff;
-}
-.kore-admin-head p {
-  margin: 0;
-  color: #d9e3f2;
-}
-.kore-admin-badge {
-  display: inline-block;
-  background: #d6ad52;
-  color: #102344;
-  padding: 5px 11px;
-  border-radius: 20px;
-  font-size: 11px;
-  font-weight: bold;
-  margin-bottom: 12px;
-}
-.kore-admin-grid {
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: 12px;
-  margin-bottom: 16px;
-}
-.kore-admin-stat {
-  background: #fff;
-  border: 1px solid #e5eaf1;
-  border-left: 4px solid #d6ad52;
-  border-radius: 13px;
-  padding: 16px;
-  min-width: 0;
-}
-.kore-admin-stat p {
-  margin: 0 0 9px;
-  color: #64748b;
-  font-size: 12px;
-}
-.kore-admin-stat h2 {
-  margin: 0;
-  color: #102344;
-  font-size: 23px;
-  overflow-wrap: anywhere;
-}
-.kore-admin-panel {
-  background: #fff;
-  border: 1px solid #e5eaf1;
-  border-radius: 14px;
-  padding: 16px;
-  margin-bottom: 15px;
-}
-.kore-admin-panel h3 {
-  color: #102344;
-  margin-top: 0;
-}
-.kore-admin-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-.kore-admin-actions button {
-  flex: 1;
-  min-width: 120px;
-}
-@media(max-width:360px) {
-  .kore-admin-grid { grid-template-columns: 1fr; }
-}
-</style>
-
 <div class="kore-admin-head">
   <span class="kore-admin-badge">ADMIN AREA</span>
   <h2>KORE ADMIN DASHBOARD</h2>
   <p>Manage users, transactions and support requests.</p>
 </div>
-
 <div class="kore-admin-grid">
-  <div class="kore-admin-stat">
-    <p>Total Demo Transactions</p>
-    <h2 id="adminTotal">0</h2>
-  </div>
-
-  <div class="kore-admin-stat">
-    <p>Total Registered Users</p>
-    <h2 id="adminUsers">0</h2>
-  </div>
-<div class="kore-admin-stat">
-  <p>Total Registered Users</p>
-  <h2 id="adminUsers">0</h2>
+  <div class="kore-admin-stat"><p>Total Demo Transactions</p><h2 id="adminTotal">0</h2></div>
+  <div class="kore-admin-stat"><p>Total Registered Users</p><h2 id="adminUsers">0</h2></div>
+  <div class="kore-admin-stat"><p>New Users This Week</p><h2 id="adminNewUsersWeek">0</h2></div>
+  <div class="kore-admin-stat"><p>Total Demo Transaction Value</p><h2 id="adminAmount">₦0.00</h2></div>
+  <div class="kore-admin-stat"><p>Dashboard Status</p><h2 style="font-size:17px;color:#16834a">ACTIVE</h2></div>
 </div>
-
-<div class="kore-admin-stat">
-  <p>New Users This Week</p>
-  <h2 id="adminNewUsersWeek">0</h2>
-</div>
-
-<div class="kore-admin-stat">
-  <p>Total Demo Transaction Value</p>
-  <h2 id="adminAmount">₦0.00</h2>
-</div>
-  
-  <div class="kore-admin-stat">
-    <p>Total Demo Transaction Value</p>
-    <h2 id="adminAmount">₦0.00</h2>
-  </div>
-
-  <div class="kore-admin-stat">
-    <p>Dashboard Status</p>
-    <h2 style="font-size:17px;color:#16834a">ACTIVE</h2>
-  </div>
-</div>
-
-<div class="kore-admin-panel">
-  <h3>Registered Users</h3>
-  <div id="adminUsersList">Loading...</div>
-</div>
-
+<div class="kore-admin-panel"><h3>Registered Users</h3><div id="adminUsersList">Loading...</div></div>
 <div class="kore-admin-actions">
-  <button class="action" onclick="loadAdminDashboard()">
-    Refresh Dashboard
-  </button>
-  <button class="action secondary" onclick="openHome()">
-    Back Home
-  </button>
+  <button class="action" onclick="loadAdminDashboard()">Refresh Dashboard</button>
+  <button class="action secondary" onclick="openHome()">Back Home</button>
 </div>
-
-<div class="kore-admin-panel" style="margin-top:16px">
-  <h3>All Transactions</h3>
-  <p class="small">Only transactions still marked DEMO can be deleted.</p>
-  <div id="adminHistory">Loading...</div>
-</div>
-
-<div class="kore-admin-panel">
-  <h3>Support Requests</h3>
-  <div id="adminSupportRequests">Loading...</div>
-</div>
-
-</section>
-
-<div class="card"><h2>ADMIN DASHBOARD</h2><span class="demo-label">ADMIN AREA</span><div class="admin-card"><p>Total Demo Transactions</p><h2 id="adminTotal">0</h2></div><div class="admin-card"><p>Total Registered Users</p><h2 id="adminUsers">0</h2></div><div class="card"><h3>Registered Users List</h3><div id="adminUsersList">Loading...</div></div><div class="admin-card"><p>Total Demo Transaction Value</p><h2 id="adminAmount">₦0.00</h2></div><button class="action" onclick="loadAdminDashboard()">Refresh Dashboard</button><button class="action secondary" onclick="openHome()">Back Home</button></div>
-<div class="card"><h3>All Transactions</h3><p class="small">Only transactions still marked DEMO can be deleted.</p><div id="adminHistory">Loading...</div></div>
-<div class="card"><h3>Support Requests</h3><div id="adminSupportRequests">Loading...</div></div>
+<div class="kore-admin-panel" style="margin-top:16px"><h3>All Transactions</h3><p class="small">Only transactions still marked DEMO can be deleted.</p><div id="adminHistory">Loading...</div></div>
+<div class="kore-admin-panel"><h3>Support Requests</h3><div id="adminSupportRequests">Loading...</div></div>
 </section>
 </main>
 <footer><b>KORE VTU & DIGITAL SERVICE</b><p>© 2026 · All Rights Reserved</p><p>Demo Version</p></footer>
 <script>
 const SUPABASE_URL="https://qglzvojwsyqwwiyatyyp.supabase.co";
-const SUPABASE_KEY="sb_publishable_3W96SgwhKhWnI8qgYxja3A_O9Aq9Om8";
+const SUPABASE_KEY="sb_publishable_3W96SgwhKhWnI8qgYxja3A_O9q9Om8";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let currentUser=null;
 
 function showPage(page){
   document.querySelectorAll(".page").forEach(p=>p.style.display="none");
-  const target=document.getElementById(page);if(target)target.style.display="block";
+  const target=document.getElementById(page);
+  if(target)target.style.display="block";
   if(page==="fund")loadDepositHistory();
   if(page==="support")loadMySupportRequests();
   window.scrollTo(0,0);
 }
 function message(text){document.getElementById("message").textContent=text}
-function togglePassword(id,button){const field=document.getElementById(id);if(field.type==="password"){field.type="text";button.textContent="Hide"}else{field.type="password";button.textContent="Show"}}
-function escapeText(value){const div=document.createElement("div");div.textContent=String(value??"");return div.innerHTML}
+function togglePassword(id,button){
+ const field=document.getElementById(id);
+ if(field.type==="password"){field.type="text";button.textContent="Hide"}
+ else{field.type="password";button.textContent="Show"}
+}
+function escapeText(value){
+ const div=document.createElement("div");
+ div.textContent=String(value??"");
+ return div.innerHTML;
+}
 
 async function register(){
- const name=document.getElementById("regname").value.trim(),phone=document.getElementById("regphone").value.trim(),email=document.getElementById("regemail").value.trim(),password=document.getElementById("regpass").value;
- if(!name||!phone||!email||!password){message("Please fill all fields.");return}if(password.length<6){message("Password must be at least 6 characters.");return}
- message("Creating account...");const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:name,phone}}});
- if(error){message(error.message);return}if(data.session){currentUser=data.user;loadProfile(currentUser);await checkAdmin();await openHome();message("Account created successfully.")}else{message("Check your email for confirmation, then login.");showPage("login")}
+ const name=document.getElementById("regname").value.trim();
+ const phone=document.getElementById("regphone").value.trim();
+ const email=document.getElementById("regemail").value.trim();
+ const password=document.getElementById("regpass").value;
+ if(!name||!phone||!email||!password){message("Please fill all fields.");return}
+ if(password.length<6){message("Password must be at least 6 characters.");return}
+ message("Creating account...");
+ const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:name,phone}}});
+ if(error){message(error.message);return}
+ if(data.session){
+  currentUser=data.user;
+  loadProfile(currentUser);
+  await checkAdmin();
+  await openHome();
+  message("Account created successfully.");
+ }else{
+  message("Check your email for confirmation, then login.");
+  showPage("login");
+ }
 }
 async function login(){
- const email=document.getElementById("loginemail").value.trim(),password=document.getElementById("loginpass").value;
- if(!email||!password){message("Enter email and password.");return}message("Logging in...");
- const {data,error}=await db.auth.signInWithPassword({email,password});if(error){message(error.message);return}
- currentUser=data.user;loadProfile(currentUser);await checkAdmin();await openHome();message("Login successful.")
+ const email=document.getElementById("loginemail").value.trim();
+ const password=document.getElementById("loginpass").value;
+ if(!email||!password){message("Enter email and password.");return}
+ message("Logging in...");
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){message(error.message);return}
+ currentUser=data.user;
+ loadProfile(currentUser);
+ await checkAdmin();
+ await openHome();
+ message("Login successful.");
 }
 async function resetPassword(){
- const email=document.getElementById("loginemail").value.trim();if(!email){message("Enter your email address first.");return}
- message("Sending password reset email...");const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.href});
- if(error){message(error.message);return}message("Password reset link sent. Check your email.")
+ const email=document.getElementById("loginemail").value.trim();
+ if(!email){message("Enter your email address first.");return}
+ message("Sending password reset email...");
+ const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.href});
+ if(error){message(error.message);return}
+ message("Password reset link sent. Check your email.");
 }
 async function saveNewPassword(){
- const password=document.getElementById("newpass").value,confirmPassword=document.getElementById("confirmpass").value;
- if(password.length<6){message("Password must be at least 6 characters.");return}if(password!==confirmPassword){message("Passwords do not match.");return}
- message("Updating password...");const {error}=await db.auth.updateUser({password});if(error){message(error.message);return}
- document.getElementById("newpass").value="";document.getElementById("confirmpass").value="";message("Password updated successfully. Please login.");showPage("login")
+ const password=document.getElementById("newpass").value;
+ const confirmPassword=document.getElementById("confirmpass").value;
+ if(password.length<6){message("Password must be at least 6 characters.");return}
+ if(password!==confirmPassword){message("Passwords do not match.");return}
+ message("Updating password...");
+ const {error}=await db.auth.updateUser({password});
+ if(error){message(error.message);return}
+ document.getElementById("newpass").value="";
+ document.getElementById("confirmpass").value="";
+ message("Password updated successfully. Please login.");
+ showPage("login");
 }
 function loadProfile(user){
- if(!user)return;const name=user.user_metadata?.full_name||user.email;document.getElementById("welcome").textContent="Welcome, "+name;
- document.getElementById("profileinfo").innerHTML="<b>Name:</b> "+escapeText(name)+"<br><br><b>Email:</b> "+escapeText(user.email||"")+"<br><br><b>Phone:</b> "+escapeText(user.user_metadata?.phone||"Not provided")
+ if(!user)return;
+ const name=user.user_metadata?.full_name||user.email;
+ document.getElementById("welcome").textContent="Welcome, "+name;
+ document.getElementById("profileinfo").innerHTML="<b>Name:</b> "+escapeText(name)+"<br><br><b>Email:</b> "+escapeText(user.email||"")+"<br><br><b>Phone:</b> "+escapeText(user.user_metadata?.phone||"Not provided");
 }
 async function loadWalletBalance(){
- const box=document.getElementById("walletBalance");if(!box)return;if(!currentUser){box.textContent="₦0.00";return}box.textContent="Loading...";
+ const box=document.getElementById("walletBalance");
+ if(!box)return;
+ if(!currentUser){box.textContent="₦0.00";return}
+ box.textContent="Loading...";
  const {data,error}=await db.from("wallets").select("balance").eq("user_id",currentUser.id).maybeSingle();
  if(error){box.textContent="Unavailable";message("Wallet loading error: "+error.message);return}
- box.textContent="₦"+Number(data?.balance||0).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2})
+ box.textContent="₦"+Number(data?.balance||0).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
 }
-async function openHome(){showPage("home");await Promise.all([loadWalletBalance(),loadDashboardSummary()])}
+async function openHome(){
+ showPage("home");
+ await Promise.all([loadWalletBalance(),loadDashboardSummary()]);
+}
 async function loadDashboardSummary(){
- if(!currentUser)return;const box=document.getElementById("recentTransactions");
+ if(!currentUser)return;
+ const box=document.getElementById("recentTransactions");
  const {data,error}=await db.from("transactions").select("id,type,network,details,amount,status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false});
  if(error){box.textContent="Unable to load transactions: "+error.message;return}
- const rows=data||[];document.getElementById("dashTotal").textContent=rows.length;
+ const rows=data||[];
+ document.getElementById("dashTotal").textContent=rows.length;
  document.getElementById("dashSuccessful").textContent=rows.filter(t=>t.status==="successful").length;
  document.getElementById("dashPending").textContent=rows.filter(t=>t.status==="pending").length;
  document.getElementById("dashAmount").textContent="₦"+rows.reduce((s,t)=>s+Number(t.amount||0),0).toLocaleString();
  renderDashboardAnalytics(rows);
- box.innerHTML=rows.length?rows.slice(0,5).map(renderTransaction).join(""):"No transactions yet."
+ box.innerHTML=rows.length?rows.slice(0,5).map(renderTransaction).join(""):"No transactions yet.";
 }
 function renderDashboardAnalytics(rows){
  const statusBox=document.getElementById("statusAnalytics");
@@ -408,9 +354,11 @@ function renderDashboardAnalytics(rows){
   return `<div class="analytics-row"><span>${escapeText(name)}</span><div class="analytics-track"><div class="analytics-fill" style="width:${width}%;background:#087b91"></div></div><b>${count}</b></div>`;
  }).join("")+`<div class="analytics-foot">Showing up to five most-used service categories from ${rows.length} demo transactions.</div>`;
 }
-function receiptButton(id){return `<button class="action" style="margin-top:8px" onclick="viewReceipt('${escapeText(id)}')">VIEW / PRINT RECEIPT</button>`}
+function receiptButton(id){
+ return `<button class="action" style="margin-top:8px" onclick="viewReceipt('${escapeText(id)}')">VIEW / PRINT RECEIPT</button>`;
+}
 function renderTransaction(t){
- return `<div class="history-item"><b>${escapeText(t.type)} - ${escapeText(t.network)}</b><p>${escapeText(t.details)}</p><b>₦${Number(t.amount||0).toLocaleString()}</b><p class="small">${escapeText(new Date(t.created_at).toLocaleString())}</p><span style="color:#087b51;font-size:12px">${escapeText(t.status).toUpperCase()}</span>${receiptButton(t.id)}</div>`
+ return `<div class="history-item"><b>${escapeText(t.type)} - ${escapeText(t.network)}</b><p>${escapeText(t.details)}</p><b>₦${Number(t.amount||0).toLocaleString()}</b><p class="small">${escapeText(new Date(t.created_at).toLocaleString())}</p><span style="color:#087b51;font-size:12px">${escapeText(t.status).toUpperCase()}</span>${receiptButton(t.id)}</div>`;
 }
 async function viewReceipt(id){
  if(!currentUser){message("Please login first.");showPage("login");return}
@@ -418,69 +366,98 @@ async function viewReceipt(id){
  if(error||!data){message("Receipt could not be loaded: "+(error?.message||"Transaction not found."));return}
  const row=data;
  document.getElementById("receiptContent").innerHTML=`<h2>KORE VTU</h2><p style="text-align:center">KORE VTU & DIGITAL SERVICE</p><p style="text-align:center;font-size:12px;color:#778399">DEMO TRANSACTION RECEIPT — NOT PROOF OF PAYMENT</p><div class="receipt-line"><span>Receipt / Transaction ID</span><b>${escapeText(row.id)}</b></div><div class="receipt-line"><span>Service</span><b>${escapeText(row.type)}</b></div><div class="receipt-line"><span>Network / Provider</span><b>${escapeText(row.network)}</b></div><div class="receipt-line"><span>Details</span><b>${escapeText(row.details)}</b></div><div class="receipt-line"><span>Amount</span><b>₦${Number(row.amount||0).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2})}</b></div><div class="receipt-line"><span>Status</span><b>${escapeText(String(row.status).toUpperCase())}</b></div><div class="receipt-line"><span>Date</span><b>${escapeText(new Date(row.created_at).toLocaleString())}</b></div><p style="text-align:center;font-size:12px;margin-top:22px">Demo only. No real service or payment was processed.</p>`;
- showPage("receipt")
+ showPage("receipt");
 }
 async function saveTransaction(type,network,details,amount){
  if(!currentUser){message("Please login first.");showPage("login");return false}
- // Call the deployed Supabase Edge Function for a demo-only validation.
- // Deposits remain local demo records and are not sent to a payment provider.
  const serviceMap={"Data":"data","Airtime":"airtime","Electricity":"electricity","Cable TV":"cable","Exam Service":"waec"};
  const service=serviceMap[type];
  if(service){
-   const {data:sessionData}=await db.auth.getSession();
-   const {data:demoResult,error:demoError}=await db.functions.invoke("Kore-vtu-demo-",{body:{service}});
-   if(demoError||!demoResult?.success||demoResult?.status!=="demo"){
-     message("KORE demo service check failed. Please try again: "+(demoError?.message||"No valid demo response."));
-     return false;
-   }
+  const {data:demoResult,error:demoError}=await db.functions.invoke("Kore-vtu-demo-",{body:{service}});
+  if(demoError||!demoResult?.success||demoResult?.status!=="demo"){
+   message("KORE demo service check failed. Please try again: "+(demoError?.message||"No valid demo response."));
+   return false;
+  }
  }
  const {error}=await db.from("transactions").insert({user_id:currentUser.id,type,network,details,amount:Number(amount),status:"demo"});
  if(error){message("Transaction error: "+error.message);return false}
- message("Demo transaction saved successfully. No real service or payment was processed.");await displayHistory();await loadDashboardSummary();return true
+ message("Demo transaction saved successfully. No real service or payment was processed.");
+ await displayHistory();
+ await loadDashboardSummary();
+ return true;
 }
 async function displayHistory(filter="all"){
- const box=document.getElementById("historyList");if(!currentUser){box.textContent="Please login to view transactions.";return}
+ const box=document.getElementById("historyList");
+ if(!currentUser){box.textContent="Please login to view transactions.";return}
  const {data,error}=await db.from("transactions").select("id,type,network,details,amount,status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false});
  if(error){box.textContent="Unable to load transactions: "+error.message;return}
- const rows=data||[];const filtered=filter==="all"?rows:rows.filter(t=>String(t.status||"").toLowerCase()===filter);
+ const rows=data||[];
+ const filtered=filter==="all"?rows:rows.filter(t=>String(t.status||"").toLowerCase()===filter);
  box.innerHTML=filtered.length?filtered.map(renderTransaction).join(""):(rows.length?"No transactions match this status.":"No transactions yet.");
 }
 async function openHistory(){showPage("history");await displayHistory()}
 async function submitDeposit(){
- const method=document.getElementById("depositMethod").value,amount=Number(document.getElementById("depositAmount").value),reference=document.getElementById("depositReference").value.trim();
+ const method=document.getElementById("depositMethod").value;
+ const amount=Number(document.getElementById("depositAmount").value);
+ const reference=document.getElementById("depositReference").value.trim();
  if(!method||!amount||amount<100){message("Choose OPay or PalmPay and enter at least ₦100.");return}
  if(!confirm("DEMO ONLY: no money will be transferred and your wallet will not be credited. Save this test request?"))return;
  const ok=await saveTransaction("Demo Deposit",method,(reference||"No reference supplied")+" - TEST REQUEST ONLY",amount);
- if(ok){document.getElementById("depositAmount").value="";document.getElementById("depositReference").value="";await loadDepositHistory()}
+ if(ok){
+  document.getElementById("depositAmount").value="";
+  document.getElementById("depositReference").value="";
+  await loadDepositHistory();
+ }
 }
 async function loadDepositHistory(){
- const box=document.getElementById("depositHistory");if(!currentUser){box.textContent="Login to view demo deposit requests.";return}
+ const box=document.getElementById("depositHistory");
+ if(!currentUser){box.textContent="Login to view demo deposit requests.";return}
  const {data,error}=await db.from("transactions").select("id,type,network,details,amount,status,created_at").eq("user_id",currentUser.id).eq("type","Demo Deposit").order("created_at",{ascending:false});
  if(error){box.textContent="Unable to load deposit history: "+error.message;return}
- box.innerHTML=data?.length?data.map(renderTransaction).join(""):"No demo deposits yet."
+ box.innerHTML=data?.length?data.map(renderTransaction).join(""):"No demo deposits yet.";
 }
 async function buyData(){
- const network=document.getElementById("dataNetwork").value,type=document.getElementById("dataType").value,phone=document.getElementById("dataPhone").value.trim(),plan=document.getElementById("dataPlan"),amount=Number(plan.value),planName=plan.selectedOptions[0]?.text||"";
- if(!network||!type||!phone||!amount){message("Please complete all data fields.");return}if(!/^0\d{10}$/.test(phone)){message("Enter a valid 11-digit phone number.");return}
- if(!confirm("DEMO ORDER ONLY. No real data will be purchased. Continue?"))return
- const ok=await saveTransaction("Data",network,type+" - "+phone+" - "+planName,amount);if(ok)alert("Demo data order saved. No data was purchased.")
+ const network=document.getElementById("dataNetwork").value;
+ const type=document.getElementById("dataType").value;
+ const phone=document.getElementById("dataPhone").value.trim();
+ const plan=document.getElementById("dataPlan");
+ const amount=Number(plan.value);
+ const planName=plan.selectedOptions[0]?.text||"";
+ if(!network||!type||!phone||!amount){message("Please complete all data fields.");return}
+ if(!/^0\d{10}$/.test(phone)){message("Enter a valid 11-digit phone number.");return}
+ if(!confirm("DEMO ORDER ONLY. No real data will be purchased. Continue?"))return;
+ const ok=await saveTransaction("Data",network,type+" - "+phone+" - "+planName,amount);
+ if(ok)alert("Demo data order saved. No data was purchased.");
 }
 async function buyAirtime(){
- const network=document.getElementById("airNetwork").value,phone=document.getElementById("airPhone").value.trim(),amount=Number(document.getElementById("airAmount").value);
- if(!network||!phone||!amount){message("Please complete all airtime fields.");return}if(!/^0\d{10}$/.test(phone)||amount<50){message("Enter a valid phone number and amount of at least ₦50.");return}
- if(!confirm("Demo order only. No real airtime will be purchased. Continue?"))return
- const ok=await saveTransaction("Airtime",network,phone,amount);if(ok)alert("Demo airtime order saved.")
+ const network=document.getElementById("airNetwork").value;
+ const phone=document.getElementById("airPhone").value.trim();
+ const amount=Number(document.getElementById("airAmount").value);
+ if(!network||!phone||!amount){message("Please complete all airtime fields.");return}
+ if(!/^0\d{10}$/.test(phone)||amount<50){message("Enter a valid phone number and amount of at least ₦50.");return}
+ if(!confirm("Demo order only. No real airtime will be purchased. Continue?"))return;
+ const ok=await saveTransaction("Airtime",network,phone,amount);
+ if(ok)alert("Demo airtime order saved.");
 }
 async function payElectricity(){
- const provider=document.getElementById("electricProvider").value,meterType=document.getElementById("meterType").value,meter=document.getElementById("meterNumber").value.trim(),amount=Number(document.getElementById("electricAmount").value);
- if(!provider||!meterType||!meter||!amount){message("Please complete all electricity fields.");return}if(amount<100){message("Minimum demo amount is ₦100.");return}
- if(!confirm("Demo bill payment only. No real payment will be made. Continue?"))return
- await saveTransaction("Electricity",provider,meterType+" - "+meter,amount)
+ const provider=document.getElementById("electricProvider").value;
+ const meterType=document.getElementById("meterType").value;
+ const meter=document.getElementById("meterNumber").value.trim();
+ const amount=Number(document.getElementById("electricAmount").value);
+ if(!provider||!meterType||!meter||!amount){message("Please complete all electricity fields.");return}
+ if(amount<100){message("Minimum demo amount is ₦100.");return}
+ if(!confirm("Demo bill payment only. No real payment will be made. Continue?"))return;
+ await saveTransaction("Electricity",provider,meterType+" - "+meter,amount);
 }
 async function payCable(){
- const provider=document.getElementById("cableProvider").value,card=document.getElementById("smartcard").value.trim(),plan=document.getElementById("cablePackage"),amount=Number(plan.value),name=plan.selectedOptions[0]?.text||"";
- if(!provider||!card||!amount){message("Please complete all Cable TV fields.");return}if(!confirm("Demo Cable TV subscription only. Continue?"))return
- await saveTransaction("Cable TV",provider,card+" - "+name,amount)
+ const provider=document.getElementById("cableProvider").value;
+ const card=document.getElementById("smartcard").value.trim();
+ const plan=document.getElementById("cablePackage");
+ const amount=Number(plan.value);
+ const name=plan.selectedOptions[0]?.text||"";
+ if(!provider||!card||!amount){message("Please complete all Cable TV fields.");return}
+ if(!confirm("Demo Cable TV subscription only. Continue?"))return;
+ await saveTransaction("Cable TV",provider,card+" - "+name,amount);
 }
 const examProducts={
  WAEC:[{name:"WAEC Result Checker",price:3500},{name:"WAEC GCE",price:5000},{name:"WAEC International",price:5000},{name:"WAEC External / Private Candidate",price:5000}],
@@ -491,151 +468,131 @@ const examProducts={
  NCEE:[{name:"NCEE Registration - Demo",price:3000}]
 };
 function updateExamProducts(){
- const body=document.getElementById("examBody").value,select=document.getElementById("examProduct");select.innerHTML='<option value="">Select Service</option>';
- (examProducts[body]||[]).forEach((item,i)=>{const opt=document.createElement("option");opt.value=String(i);opt.textContent=item.name+" - ₦"+item.price.toLocaleString()+" (Demo)";select.appendChild(opt)})
+ const body=document.getElementById("examBody").value;
+ const select=document.getElementById("examProduct");
+ select.innerHTML='<option value="">Select Service</option>';
+ (examProducts[body]||[]).forEach((item,i)=>{
+  const opt=document.createElement("option");
+  opt.value=String(i);
+  opt.textContent=item.name+" - ₦"+item.price.toLocaleString()+" (Demo)";
+  select.appendChild(opt);
+ });
 }
 async function buyExam(){
- const body=document.getElementById("examBody").value,select=document.getElementById("examProduct"),ref=document.getElementById("examReference").value.trim();
+ const body=document.getElementById("examBody").value;
+ const select=document.getElementById("examProduct");
+ const ref=document.getElementById("examReference").value.trim();
  if(!body||select.value===""||!ref){message("Please complete all examination fields.");return}
- const item=examProducts[body]?.[Number(select.value)];if(!item){message("Select a valid service.");return}
- if(!confirm("DEMO ONLY. No real examination PIN or registration will be provided. Continue?"))return
- const ok=await saveTransaction("Exam Service",body,ref+" - "+item.name,item.price);if(ok)document.getElementById("examReference").value=""
+ const item=examProducts[body]?.[Number(select.value)];
+ if(!item){message("Select a valid service.");return}
+ if(!confirm("DEMO ONLY. No real examination PIN or registration will be provided. Continue?"))return;
+ const ok=await saveTransaction("Exam Service",body,ref+" - "+item.name,item.price);
+ if(ok)document.getElementById("examReference").value="";
 }
 async function submitSupportRequest(){
  if(!currentUser){message("Please login to submit a support request.");showPage("login");return}
- const category=document.getElementById("supportCategory").value,subject=document.getElementById("supportSubject").value.trim(),body=document.getElementById("supportMessage").value.trim();
+ const category=document.getElementById("supportCategory").value;
+ const subject=document.getElementById("supportSubject").value.trim();
+ const body=document.getElementById("supportMessage").value.trim();
  if(!category||!subject||!body){message("Please complete the support request fields.");return}
  message("Submitting support request...");
  const {error}=await db.from("support_requests").insert({user_id:currentUser.id,category,subject,message:body});
  if(error){message("Support request error: "+error.message);return}
- document.getElementById("supportSubject").value="";document.getElementById("supportMessage").value="";document.getElementById("supportCategory").value="";
- message("Support request submitted successfully.");await loadMySupportRequests()
+ document.getElementById("supportSubject").value="";
+ document.getElementById("supportMessage").value="";
+ document.getElementById("supportCategory").value="";
+ message("Support request submitted successfully.");
+ await loadMySupportRequests();
 }
 async function loadMySupportRequests(){
- const box=document.getElementById("mySupportRequests");if(!box)return;if(!currentUser){box.textContent="Please login to view your requests.";return}
+ const box=document.getElementById("mySupportRequests");
+ if(!box)return;
+ if(!currentUser){box.textContent="Please login to view your requests.";return}
  const {data,error}=await db.from("support_requests").select("id,category,subject,message,status,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false});
  if(error){box.textContent="Unable to load support requests: "+error.message;return}
- box.innerHTML=data?.length?data.map(r=>`<div class="history-item"><b>#${escapeText(r.id)} · ${escapeText(r.subject)}</b><p>${escapeText(r.category)}</p><p>${escapeText(r.message)}</p><p class="small">${escapeText(new Date(r.created_at).toLocaleString())}</p><span class="demo-label">${escapeText(String(r.status).replace("_"," ").toUpperCase())}</span></div>`).join(""):"You have not submitted any support requests yet."
+ box.innerHTML=data?.length?data.map(r=>`<div class="history-item"><b>#${escapeText(r.id)} · ${escapeText(r.subject)}</b><p>${escapeText(r.category)}</p><p>${escapeText(r.message)}</p><p class="small">${escapeText(new Date(r.created_at).toLocaleString())}</p><span class="demo-label">${escapeText(String(r.status).replace("_"," ").toUpperCase())}</span></div>`).join(""):"You have not submitted any support requests yet.";
 }
 async function loadAdminSupportRequests(){
- const box=document.getElementById("adminSupportRequests");if(!box)return;
+ const box=document.getElementById("adminSupportRequests");
+ if(!box)return;
  const {data,error}=await db.from("support_requests").select("id,user_id,category,subject,message,status,created_at").order("created_at",{ascending:false});
  if(error){box.textContent="Unable to load support requests: "+error.message;return}
  if(!data?.length){box.textContent="No support requests yet.";return}
- box.innerHTML=data.map(r=>{const status=["open","in_progress","resolved"].includes(r.status)?r.status:"open";
- return `<div class="history-item"><b>Request #${escapeText(r.id)} · ${escapeText(r.subject)}</b><p><b>Category:</b> ${escapeText(r.category)}</p><p>${escapeText(r.message)}</p><p class="small">User ID: ${escapeText(r.user_id)}<br>${escapeText(new Date(r.created_at).toLocaleString())}</p><div class="status-update"><label>Request Status</label><select id="support_status_${escapeText(r.id)}"><option value="open" ${status==="open"?"selected":""}>OPEN</option><option value="in_progress" ${status==="in_progress"?"selected":""}>IN PROGRESS</option><option value="resolved" ${status==="resolved"?"selected":""}>RESOLVED</option></select><button onclick="updateSupportStatus('${escapeText(r.id)}')">Update Request</button></div></div>`
- }).join("")
+ box.innerHTML=data.map(r=>{
+  const status=["open","in_progress","resolved"].includes(r.status)?r.status:"open";
+  return `<div class="history-item"><b>Request #${escapeText(r.id)} · ${escapeText(r.subject)}</b><p><b>Category:</b> ${escapeText(r.category)}</p><p>${escapeText(r.message)}</p><p class="small">User ID: ${escapeText(r.user_id)}<br>${escapeText(new Date(r.created_at).toLocaleString())}</p><div class="status-update"><label>Request Status</label><select id="support_status_${escapeText(r.id)}"><option value="open" ${status==="open"?"selected":""}>OPEN</option><option value="in_progress" ${status==="in_progress"?"selected":""}>IN PROGRESS</option><option value="resolved" ${status==="resolved"?"selected":""}>RESOLVED</option></select><button onclick="updateSupportStatus('${escapeText(r.id)}')">Update Request</button></div></div>`;
+ }).join("");
 }
 async function updateSupportStatus(id){
- const select=document.getElementById("support_status_"+id);if(!select)return;const status=select.value;
+ const select=document.getElementById("support_status_"+id);
+ if(!select)return;
+ const status=select.value;
  if(!["open","in_progress","resolved"].includes(status)){message("Invalid support status.");return}
  message("Updating support request...");
  const {error}=await db.from("support_requests").update({status}).eq("id",id);
  if(error){message("Support update failed: "+error.message);return}
- message("Support request status updated.");await loadAdminSupportRequests()
+ message("Support request status updated.");
+ await loadAdminSupportRequests();
 }
 async function checkAdmin(){
- const button=document.getElementById("adminNav");button.style.display="none";if(!currentUser)return;
- const {data,error}=await db.rpc("is_kore_admin");if(!error&&data===true)button.style.display="block"
+ const button=document.getElementById("adminNav");
+ button.style.display="none";
+ if(!currentUser)return;
+ const {data,error}=await db.rpc("is_kore_admin");
+ if(!error&&data===true)button.style.display="block";
 }
 async function openAdmin(){
  if(!currentUser){showPage("login");return}
- const {data,error}=await db.rpc("is_kore_admin");if(error||data!==true){message("Admin access denied.");showPage("home");return}
- showPage("admin");await loadAdminDashboard()
+ const {data,error}=await db.rpc("is_kore_admin");
+ if(error||data!==true){message("Admin access denied.");showPage("home");return}
+ showPage("admin");
+ await loadAdminDashboard();
 }
 async function updateDemoStatus(id){
- const select=document.getElementById("status_"+id);if(!select)return;const status=select.value;
+ const select=document.getElementById("status_"+id);
+ if(!select)return;
+ const status=select.value;
  if(!["demo","pending","successful","failed"].includes(status)){message("Invalid status.");return}
- if(!confirm("Change this demo transaction status to "+status.toUpperCase()+"?"))return
- message("Updating status...");const {data,error}=await db.rpc("kore_admin_update_status",{transaction_id:id,new_status:status});
- if(error){message("Status update failed: "+error.message);return}if(data!==true){message("Transaction was not found.");return}
- message("Demo status updated.");await loadAdminDashboard()
+ if(!confirm("Change this demo transaction status to "+status.toUpperCase()+"?"))return;
+ message("Updating status...");
+ const {data,error}=await db.rpc("kore_admin_update_status",{transaction_id:id,new_status:status});
+ if(error){message("Status update failed: "+error.message);return}
+ if(data!==true){message("Transaction was not found.");return}
+ message("Demo status updated.");
+ await loadAdminDashboard();
 }
 async function deleteDemoTransaction(id){
- if(!confirm("Delete this DEMO transaction permanently? This cannot be undone."))return
+ if(!confirm("Delete this DEMO transaction permanently? This cannot be undone."))return;
  message("Deleting demo transaction...");
  const {data,error}=await db.from("transactions").delete().eq("id",id).eq("status","demo").select("id");
  if(error){message("Delete failed: "+error.message);return}
  if(!data?.length){message("Nothing deleted. Only DEMO transactions can be deleted.");return}
- message("Demo transaction deleted.");await loadAdminDashboard()
+ message("Demo transaction deleted.");
+ await loadAdminDashboard();
 }
+
+/* FIXED: one complete Admin Dashboard function only */
 async function loadAdminDashboard(){
  const {data,error}=await db.from("transactions").select("id,type,network,details,amount,status,created_at").order("created_at",{ascending:false});
-
- if(error){
-  message("Admin error: "+error.message);
-  return;
- }
-
+ if(error){message("Admin error: "+error.message);return}
  const rows=data||[];
 
  document.getElementById("adminTotal").textContent=rows.length;
-
- document.getElementById("adminAmount").textContent="₦"+
- rows.reduce((s,t)=>s+Number(t.amount||0),0).toLocaleString();
+ document.getElementById("adminAmount").textContent="₦"+rows.reduce((s,t)=>s+Number(t.amount||0),0).toLocaleString();
 
  const count=await db.rpc("kore_admin_user_count");
-
  if(count.error){
   message("Users count error: "+count.error.message);
  }else{
-  document.getElementById("adminUsers").textContent=
-  Number(count.data).toLocaleString();
- }
-  Number(count.data).toLocaleString();
-}
-
-const weeklyUsers=await db.rpc("kore_admin_new_users_week");
-
-if(weeklyUsers.error){
- message("New users error: "+weeklyUsers.error.message);
-}else{
- const weeklyBox=document.getElementById("adminNewUsersWeek");
- if(weeklyBox){
-  weeklyBox.textContent=Number(weeklyUsers.data).toLocaleString();
- }
-}
-
-const result=await db.rpc("kore_admin_users_list");
-
- const result=await db.rpc("kore_admin_users_list");
- 
-async function loadAdminDashboard(){
- const {data,error}=await db
-  .from("transactions")
-  .select("id,type,network,details,amount,status,created_at")
-  .order("created_at",{ascending:false});
-
- if(error){
-  message("Admin error: "+error.message);
-  return;
- }
-
- const rows=data||[];
-
- document.getElementById("adminTotal").textContent=rows.length;
-
- document.getElementById("adminAmount").textContent="₦"+
-  rows.reduce((s,t)=>s+Number(t.amount||0),0).toLocaleString();
-
- const count=await db.rpc("kore_admin_user_count");
-
- if(count.error){
-  message("Users count error: "+count.error.message);
- }else{
-  document.getElementById("adminUsers").textContent=
-   Number(count.data).toLocaleString();
+  document.getElementById("adminUsers").textContent=Number(count.data).toLocaleString();
  }
 
  const weeklyUsers=await db.rpc("kore_admin_new_users_week");
-
  if(weeklyUsers.error){
   message("New users error: "+weeklyUsers.error.message);
  }else{
   const weeklyBox=document.getElementById("adminNewUsersWeek");
-  if(weeklyBox){
-   weeklyBox.textContent=Number(weeklyUsers.data).toLocaleString();
-  }
+  if(weeklyBox)weeklyBox.textContent=Number(weeklyUsers.data).toLocaleString();
  }
 
  const result=await db.rpc("kore_admin_users_list");
@@ -645,58 +602,36 @@ async function loadAdminDashboard(){
   usersBox.textContent="Users list error: "+result.error.message;
  }else{
   const users=result.data||[];
-
   usersBox.innerHTML=`
-   <input id="adminUserSearchInput"
-    type="search"
-    placeholder="Search by name or email..."
-    style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:12px;box-sizing:border-box;">
+   <input id="adminUserSearchInput" type="search" placeholder="Search by name or email..." style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:12px;box-sizing:border-box;">
    <div id="adminUserSearchResults"></div>
    <div id="adminUserDetails" class="card" style="display:none;margin-top:15px;"></div>
   `;
-
   const searchInput=document.getElementById("adminUserSearchInput");
   const searchResults=document.getElementById("adminUserSearchResults");
 
   function renderUsers(query=""){
    const q=query.toLowerCase().trim();
-
-   const filtered=users.filter(u=>
-    String(u.user_label||"").toLowerCase().includes(q) ||
-    String(u.user_email||"").toLowerCase().includes(q)
-   );
-
-   if(!filtered.length){
-    searchResults.textContent="No matching users found.";
-    return;
-   }
-
+   const filtered=users.filter(u=>String(u.user_label||"").toLowerCase().includes(q)||String(u.user_email||"").toLowerCase().includes(q));
+   if(!filtered.length){searchResults.textContent="No matching users found.";return}
    searchResults.innerHTML=filtered.map(u=>`
     <div class="history-item">
      <b>${escapeText(u.user_label)}</b>
      <p class="small">${escapeText(u.user_email)}</p>
      <p class="small">Joined: ${escapeText(new Date(u.joined_at).toLocaleDateString())}</p>
      <p>Email Status: <b>${u.email_verified?"Verified":"Not Verified"}</b></p>
-     <button class="action" onclick="viewAdminUser('${escapeText(u.user_id)}')">
-      VIEW USER DETAILS
-     </button>
+     <button class="action" onclick="viewAdminUser('${escapeText(u.user_id)}')">VIEW USER DETAILS</button>
     </div>
    `).join("");
   }
-
-  searchInput.addEventListener("input",()=>{
-   renderUsers(searchInput.value);
-  });
-
+  searchInput.addEventListener("input",()=>renderUsers(searchInput.value));
   renderUsers();
  }
 
  const box=document.getElementById("adminHistory");
-
  box.innerHTML=rows.length?rows.map(t=>{
   const id=String(t.id);
   const status=["demo","pending","successful","failed"].includes(t.status)?t.status:"demo";
-
   return `
    <div class="history-item">
     <b>${escapeText(t.type)} - ${escapeText(t.network)}</b>
@@ -723,54 +658,24 @@ async function loadAdminDashboard(){
  await loadAdminSupportRequests();
 }
 
-  async function viewAdminUser(userId){
+async function viewAdminUser(userId){
  const detailsBox=document.getElementById("adminUserDetails");
-
- if(!detailsBox){
-  message("User details panel not found. Please refresh.");
-  return;
- }
-
+ if(!detailsBox){message("User details panel not found. Please refresh.");return}
  detailsBox.style.display="block";
  detailsBox.innerHTML="Loading user details...";
 
  const {data:users,error}=await db.rpc("kore_admin_users_list");
-
- if(error){
-  detailsBox.textContent="Error: "+error.message;
-  return;
- }
-
+ if(error){detailsBox.textContent="Error: "+error.message;return}
  const user=(users||[]).find(u=>String(u.user_id)===String(userId));
+ if(!user){detailsBox.textContent="User not found.";return}
 
- if(!user){
-  detailsBox.textContent="User not found.";
-  return;
- }
+ const {data:transactions,error:txError}=await db.from("transactions").select("type,network,details,amount,status,created_at").eq("user_id",userId).order("created_at",{ascending:false});
+ if(txError){detailsBox.textContent="Transaction error: "+txError.message;return}
 
- const {data:transactions,error:txError}=await db
-  .from("transactions")
-  .select("type,network,details,amount,status,created_at")
-  .eq("user_id",userId)
-  .order("created_at",{ascending:false});
-
- if(txError){
-  detailsBox.textContent="Transaction error: "+txError.message;
-  return;
- }
-
- const {data:walletBalance,error:walletError}=await db.rpc(
-  "kore_admin_user_wallet",
-  {p_user_id:userId}
- );
-
- if(walletError){
-  detailsBox.textContent="Wallet error: "+walletError.message;
-  return;
- }
+ const {data:walletBalance,error:walletError}=await db.rpc("kore_admin_user_wallet",{p_user_id:userId});
+ if(walletError){detailsBox.textContent="Wallet error: "+walletError.message;return}
 
  const rows=transactions||[];
-
  detailsBox.innerHTML=`
   <h3>USER DETAILS</h3>
   <p><b>Name:</b> ${escapeText(user.user_label)}</p>
@@ -792,17 +697,34 @@ async function loadAdminDashboard(){
  `;
 }
 async function logout(){
- const {error}=await db.auth.signOut();if(error){message(error.message);return}
- currentUser=null;document.getElementById("adminNav").style.display="none";document.getElementById("walletBalance").textContent="₦0.00";
- message("Logged out successfully.");showPage("login")
+ const {error}=await db.auth.signOut();
+ if(error){message(error.message);return}
+ currentUser=null;
+ document.getElementById("adminNav").style.display="none";
+ document.getElementById("walletBalance").textContent="₦0.00";
+ message("Logged out successfully.");
+ showPage("login");
 }
 async function checkSession(){
- const {data,error}=await db.auth.getSession();if(error){message(error.message);showPage("login");return}
- if(data.session){currentUser=data.session.user;loadProfile(currentUser);await checkAdmin();await openHome()}
- else{currentUser=null;document.getElementById("adminNav").style.display="none";showPage("login")}
+ const {data,error}=await db.auth.getSession();
+ if(error){message(error.message);showPage("login");return}
+ if(data.session){
+  currentUser=data.session.user;
+  loadProfile(currentUser);
+  await checkAdmin();
+  await openHome();
+ }else{
+  currentUser=null;
+  document.getElementById("adminNav").style.display="none";
+  showPage("login");
+ }
 }
 db.auth.onAuthStateChange((event,session)=>{
- if(event==="PASSWORD_RECOVERY"){currentUser=session?.user||null;showPage("reset");message("Enter and confirm your new password.")}
+ if(event==="PASSWORD_RECOVERY"){
+  currentUser=session?.user||null;
+  showPage("reset");
+  message("Enter and confirm your new password.");
+ }
 });
 checkSession();
 </script>
