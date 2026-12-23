@@ -253,33 +253,10 @@ footer p{font-size:12px;margin:8px 0}
 </div>
 
 <div class="kore-admin-grid">
-
   <div class="kore-admin-stat">
     <p>Total Demo Transactions</p>
     <h2 id="adminTotal">0</h2>
   </div>
-
-  <div class="kore-admin-stat">
-    <p>Total Registered Users</p>
-    <h2 id="adminUsers">0</h2>
-  </div>
-
-  <div class="kore-admin-stat">
-    <p>New Users This Week</p>
-    <h2 id="adminNewUsersWeek">0</h2>
-  </div>
-
-  <div class="kore-admin-stat">
-    <p>Total Demo Transaction Value</p>
-    <h2 id="adminAmount">₦0.00</h2>
-  </div>
-
-  <div class="kore-admin-stat">
-    <p>Dashboard Status</p>
-    <h2 style="font-size:17px;color:#16834a">ACTIVE</h2>
-  </div>
-
-</div>
 
   <div class="kore-admin-stat">
     <p>Total Registered Users</p>
@@ -338,6 +315,10 @@ footer p{font-size:12px;margin:8px 0}
 
 </section>
 
+<div class="card"><h2>ADMIN DASHBOARD</h2><span class="demo-label">ADMIN AREA</span><div class="admin-card"><p>Total Demo Transactions</p><h2 id="adminTotal">0</h2></div><div class="admin-card"><p>Total Registered Users</p><h2 id="adminUsers">0</h2></div><div class="card"><h3>Registered Users List</h3><div id="adminUsersList">Loading...</div></div><div class="admin-card"><p>Total Demo Transaction Value</p><h2 id="adminAmount">₦0.00</h2></div><button class="action" onclick="loadAdminDashboard()">Refresh Dashboard</button><button class="action secondary" onclick="openHome()">Back Home</button></div>
+<div class="card"><h3>All Transactions</h3><p class="small">Only transactions still marked DEMO can be deleted.</p><div id="adminHistory">Loading...</div></div>
+<div class="card"><h3>Support Requests</h3><div id="adminSupportRequests">Loading...</div></div>
+</section>
 </main>
 <footer><b>KORE VTU & DIGITAL SERVICE</b><p>© 2026 · All Rights Reserved</p><p>Demo Version</p></footer>
 <script>
