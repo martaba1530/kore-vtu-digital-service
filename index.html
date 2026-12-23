@@ -658,6 +658,11 @@ searchResults.innerHTML=filtered.map(u=>`
   async function viewAdminUser(userId){
  const detailsBox=document.getElementById("adminUserDetails");
 
+ if(!detailsBox){
+  message("User details panel not found. Please refresh.");
+  return;
+ }
+
  detailsBox.style.display="block";
  detailsBox.innerHTML="Loading user details...";
 
@@ -668,7 +673,7 @@ searchResults.innerHTML=filtered.map(u=>`
   return;
  }
 
- const user=(users||[]).find(u=>u.user_id===userId);
+ const user=(users||[]).find(u=>String(u.user_id)===String(userId));
 
  if(!user){
   detailsBox.textContent="User not found.";
@@ -685,6 +690,7 @@ searchResults.innerHTML=filtered.map(u=>`
   detailsBox.textContent="Transaction error: "+txError.message;
   return;
  }
+
  const {data:walletBalance,error:walletError}=await db.rpc(
   "kore_admin_user_wallet",
   {p_user_id:userId}
@@ -694,6 +700,7 @@ searchResults.innerHTML=filtered.map(u=>`
   detailsBox.textContent="Wallet error: "+walletError.message;
   return;
  }
+
  const rows=transactions||[];
 
  detailsBox.innerHTML=`
@@ -702,10 +709,7 @@ searchResults.innerHTML=filtered.map(u=>`
   <p><b>Email:</b> ${escapeText(user.user_email)}</p>
   <p><b>Joined:</b> ${escapeText(new Date(user.joined_at).toLocaleDateString())}</p>
   <p><b>Email Status:</b> ${user.email_verified?"Verified":"Not Verified"}</p>
- <p><b>Joined:</b> ${escapeText(new Date(user.joined_at).toLocaleDateString())}</p>
-<p><b>Email Status:</b> ${user.email_verified?"Verified":"Not Verified"}</p>
-<p><b>Demo Wallet Balance:</b> ₦${Number(walletBalance||0).toLocaleString("en-NG",{minimumFractionDigits:2})}</p>
-<h3>User Transactions (${rows.length})</h3>
+  <p><b>Demo Wallet Balance:</b> ₦${Number(walletBalance||0).toLocaleString("en-NG",{minimumFractionDigits:2})}</p>
   <h3>User Transactions (${rows.length})</h3>
   ${rows.length?rows.map(t=>`
    <div class="history-item">
